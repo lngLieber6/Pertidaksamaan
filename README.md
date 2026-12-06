@@ -1,59 +1,107 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Pertidaksamaan & Harga Mutlak — Matematika Dasar (RL118)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Quiz 3 · Studi Kasus B: Sistem Bilangan Real dan Harga Mutlak**  
+**Nama Mahasiswa:** Galang Jihad Muhammad  
+**NIM:** 2604750
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Deskripsi Aplikasi
+Aplikasi web interaktif berbasis **Laravel 12**, **Tailwind CSS**, **GSAP**, dan **SQLite** untuk menyelesaikan **pertidaksamaan linear** ($ax + b \;\square\; c$), **pertidaksamaan harga mutlak** ($|ax + b| \;\square\; c$), serta **pertidaksamaan ekspresi matematika umum & harga mutlak bersarang** (seperti $||x| + 2x| \le 1$, $|x^2 - 5| \le 4$, maupun pertidaksamaan pecahan).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil secara konsisten dalam **tiga bentuk representasi** (Himpunan Penyelesaian, Garis Bilangan, dan Grafik Kartesius) beserta langkah penyelesaian lengkap.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 2. Daftar Fitur
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+1. **Deteksi Otomatis Jenis Pertidaksamaan**
+   - Sistem secara otomatis mendeteksi apakah input merupakan pertidaksamaan **Linear**, **Harga Mutlak**, atau **Ekspresi Umum/Bersarang** tanpa perlu memilih mode secara manual.
+2. **Input Dinamis & Keyboard Notasi Matematika (Expand / Collapse)**
+   - **Input Ekspresi Langsung:** Mendukung pengetikan ekspresi bebas seperti `3x - 2 >= 4`, `|2x + 1| >= 5`, `||x| + 2x| <= 1`, `|x^2 - 5| <= 4`, `(x + 1)/(x - 2) >= 0`, dan `√(x + 2) >= 2`.
+   - **Keyboard Notasi Matematika:** Panel tombol interaktif yang dapat di-expand dan collapse untuk menyisipkan simbol mutlak (`|□|`, `|`), kuadrat (`x²`), pangkat (`^`), pecahan (`a/b`), akar (`√(□)`), tanda pertidaksamaan (`<`, `≤`, `>`, `≥`), dan angka.
+   - **Input Terstruktur:** Koefisien `a`, konstanta `b`, tanda `<, ≤, >, ≥`, dan ruas kanan `c` lengkap dengan tombol stepper `−` / `+` yang memperbarui hasil secara real-time.
+3. **Langkah Penyelesaian & Pemecahan Dua Kasus Harga Mutlak**
+   - Menampilkan langkah aljabar bertahap, termasuk penanda khusus saat **tanda pertidaksamaan berbalik** akibat pembagian bilangan negatif ($a < 0$).
+   - Untuk pertidaksamaan harga mutlak, menampilkan secara eksplisit **dua kasus: `ax + b` dan `-(ax + b)`** (serta cabang positif/negatif pada harga mutlak umum/bersarang) lengkap dengan penggabungannya menggunakan **Irisan ($\cap$)** untuk tanda $<, \le$ atau **Gabungan ($\cup$)** untuk tanda $>, \ge$.
+4. **Tiga Bentuk Hasil Visual**
+   - **Himpunan Penyelesaian (HP):** Notasi interval (dengan pecahan eksak seperti `[-1, 1/3]`) dan notasi himpunan `{x ∈ ℝ | ...}` disertai tombol salin.
+   - **Garis Bilangan Interaktif (SVG):** Bulatan penuh (`●`) untuk tanda $\le, \ge$, bulatan kosong (`○`) untuk tanda $<, >$, serta daerah penyelesaian yang diarsir dengan panah $-\infty$ / $+\infty$.
+   - **Grafik Kartesius Animasi (Canvas High-DPI):** Menggambar kurva ruas kiri ($y = |ax+b|$ atau $y = ax+b$) dan ruas kanan ($y = c$), menyorot daerah sumbu-$x$ yang memenuhi pertidaksamaan, serta mendukung zoom (`+`, `−`, `Reset`) dan inspeksi titik koordinat saat kursor diarahkan.
+5. **Penanganan Kasus Khusus**
+   - Menangani **Himpunan Kosong ($\emptyset$)**, **Seluruh Bilangan Real ($\mathbb{R}$ / $(-\infty, \infty)$)**, batas $c = 0$ (termasuk titik tunggal $\{x_0\}$), koefisien $a = 0$, dan pengecualian penyebut nol pada pecahan.
+6. **Uji Titik $x$ & Histori Database SQLite**
+   - Fitur **Uji Titik $x$** untuk memverifikasi substitusi nilai $x$ tertentu langsung di grafik dan garis bilangan.
+   - Tab **02 // Histori** menyimpan riwayat perhitungan ke database SQLite (`inequality_histories`), dapat dimuat kembali ke kalkulator, dihapus satuan, atau dikosongkan.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 3. Cara Menjalankan Secara Lokal (Offline di Laptop)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Prasyarat
+- PHP `>= 8.2` (ekstensi `pdo_sqlite`, `mbstring`)
+- Composer
+- Node.js & npm
 
-### Premium Partners
+### Langkah Instalasi & Menjalankan
+1. Masuk ke folder proyek:
+   ```powershell
+   cd c:\xampp\htdocs\mtk
+   ```
+2. Jika baru melakukan `git clone` (folder `vendor/` dan `node_modules/` belum ada), jalankan setup otomatis:
+   ```powershell
+   composer run setup
+   ```
+   *(Atau jalankan manual: `composer install`, salin `.env.example` ke `.env`, `php artisan key:generate`, `php artisan migrate --force`, `npm install`, dan `npm run build`.)*
+3. Jalankan server lokal:
+   ```powershell
+   php artisan serve
+   ```
+4. Buka browser dan akses:
+   ```
+   http://127.0.0.1:8000
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Menjalankan Pengujian Otomatis (PHPUnit)
+```powershell
+php artisan test
+```
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 4. Cara Deploy Online Gratis (Render.com)
 
-## Code of Conduct
+Proyek ini sudah dilengkapi berkas [Dockerfile](Dockerfile), [docker/entrypoint.sh](docker/entrypoint.sh), dan [render.yaml](render.yaml) agar dapat langsung di-deploy **gratis (tanpa kartu kredit)** menggunakan **Render.com**:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. Push proyek ini ke repository GitHub Anda.
+2. Buka [https://render.com](https://render.com) lalu daftar / login menggunakan akun GitHub.
+3. Klik **New +** → pilih **Blueprint** (atau **Web Service**).
+4. Pilih repository GitHub Anda (`render.yaml` akan terdeteksi otomatis dengan runtime **Docker**, plan **Free**, serta environment variable `APP_ENV=production` dan `DB_CONNECTION=sqlite`).
+5. Klik **Apply** / **Deploy** dan tunggu proses build selesai (~2–4 menit). Aplikasi akan aktif secara online dengan URL HTTPS gratis (`https://<nama-app>.onrender.com`).
 
-## Security Vulnerabilities
+> **Catatan Free Tier Render:** Penyimpanan container gratis bersifat *ephemeral* (file `database.sqlite` akan ter-reset ulang saat container tidur setelah 15 menit tidak ada trafik), dan skrip `docker/entrypoint.sh` otomatis membuat ulang database serta menjalankan `php artisan migrate --force` setiap kali container menyala kembali.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## 5. Tabel Kasus Uji (Perbandingan Manual vs Aplikasi)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| No | Input Pertidaksamaan | Hasil Manual (HP) | Hasil Aplikasi (HP) | Keterangan & Konsep Matematika | Status |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| 1 | `3x - 2 >= 4` | `[2, ∞)` | `[2, ∞)` | $3x \ge 6 \implies x \ge 2$. Bulatan penuh di $x = 2$. | **LULUS** |
+| 2 | `-2x + 4 > 0` | `(-∞, 2)` | `(-∞, 2)` | $-2x > -4$, dibagi $-2$ sehingga **tanda berbalik** menjadi $x < 2$ (bulatan kosong). | **LULUS** |
+| 3 | `|x - 2| < 3` | `(-1, 5)` | `(-1, 5)` | Kasus 1: $x - 2 < 3 \implies x < 5$; Kasus 2: $-(x-2) < 3 \implies x > -1$. Digabung **irisan ($\cap$)**. | **LULUS** |
+| 4 | `|2x + 1| >= 5` | `(-∞, -3] ∪ [2, ∞)` | `(-∞, -3] ∪ [2, ∞)` | Kasus 1: $2x+1 \ge 5 \implies x \ge 2$; Kasus 2: $-(2x+1) \ge 5 \implies x \le -3$. Digabung **gabungan ($\cup$)**. | **LULUS** |
+| 5 | `|x + 1| < -2` | `∅` | `∅` | Kasus khusus: harga mutlak selalu $\ge 0$, tidak pernah kurang dari $-2$. | **LULUS** |
+| 6 | `|x + 1| >= -2` | `(-∞, ∞)` | `(-∞, ∞)` | Kasus khusus: harga mutlak selalu $\ge 0 > -2$ untuk seluruh bilangan real ($\mathbb{R}$). | **LULUS** |
+| 7 | `||x| + 2x| <= 1` | `[-1, 1/3]` | `[-1, 1/3]` | Harga mutlak bersarang: untuk $x \ge 0 \implies 3x \le 1$; untuk $x < 0 \implies -x \le 1$. | **LULUS** |
+| 8 | `(x + 1)/(x - 2) >= 0` | `(-∞, -1] ∪ (2, ∞)` | `(-∞, -1] ∪ (2, ∞)` | Pertidaksamaan pecahan: pembilang nol di $x=-1$ (penuh), penyebut $x \neq 2$ (kosong). | **LULUS** |
+
+---
+
+## 6. Pernyataan Penggunaan AI
+Dalam perancangan dan pengembangan aplikasi ini, perangkat kecerdasan buatan **Antigravity (Google Gemini)** digunakan untuk membantu:
+1. Perancangan arsitektur aplikasi web menggunakan **Laravel 12**, **Tailwind CSS**, **GSAP**, dan database **SQLite**.
+2. Implementasi mesin parser ekspresi matematika ([MathExpressionParser.php](app/Services/MathExpressionParser.php)), solver pertidaksamaan linear & harga mutlak ([InequalitySolver.php](app/Services/InequalitySolver.php) dan [GeneralInequalityEngine.php](app/Services/GeneralInequalityEngine.php)), serta visualisasi interaktif Grafik Kartesius Canvas dan Garis Bilangan SVG ([math-visuals.js](resources/js/math-visuals.js)).
+3. Pembuatan logo aplikasi, penyusunan unit test & feature test otomatis (PHPUnit), konfigurasi deployment Docker, serta penulisan dokumen manual ini.
+
+Seluruh konsep matematika, kebenaran rumus, alur perhitungan, kasus khusus, serta pengujian perbandingan hasil manual terhadap hasil aplikasi tetap diperiksa, dipahami, dan dipertanggungjawabkan sepenuhnya oleh **Galang Jihad Muhammad (NIM 2604750)**.
