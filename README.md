@@ -69,7 +69,7 @@ Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil s
     ```
 ---
 
-## 3. Cara Menjalankan Secara Lokal (Offline di Laptop)
+## 4. Cara Menjalankan Secara Online (Melalui Railway)
 
 1. Melalui link langsung Railway (batas 30 hari dari ini 6 desember)
     ```powershell
@@ -86,7 +86,7 @@ php artisan test
 
 ---
 
-## 4. Tabel Kasus Uji (Perbandingan Manual vs Aplikasi)
+## 5. Tabel Kasus Uji (Perbandingan Manual vs Aplikasi)
 
 | No  | Input Pertidaksamaan                                | Hasil Manual (HP)   | Hasil Aplikasi (HP) | Keterangan & Konsep Matematika                                                                                      |  Status   |
 | :-: | :-------------------------------------------------- | :------------------ | :------------------ | :------------------------------------------------------------------------------------------------------------------ | :-------: |
@@ -101,7 +101,7 @@ php artisan test
 
 ---
 
-## 5. Pernyataan Penggunaan AI
+## 6. Pernyataan Penggunaan AI
 
 Dalam perancangan dan pengembangan aplikasi ini, perangkat kecerdasan buatan **GitHub Copilot** digunakan untuk membantu:
 
