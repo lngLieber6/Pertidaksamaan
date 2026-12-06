@@ -47,9 +47,12 @@ Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil s
 
 ### Langkah Instalasi & Menjalankan
 
-1. Masuk ke folder proyek:
+1. Clone repo dan masuk ke folder :
     ```powershell
-    cd c:\xampp\htdocs\mtk
+    git clone https://github.com/lngLieber6/Pertidaksamaan.git
+    ```
+     ```powershell
+    cd Pertidaksamaan
     ```
 2. Jika baru melakukan `git clone` (folder `vendor/` dan `node_modules/` belum ada), jalankan setup otomatis:
     ```powershell
@@ -64,6 +67,16 @@ Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil s
     ```
     http://127.0.0.1:8000
     ```
+---
+
+## 3. Cara Menjalankan Secara Lokal (Offline di Laptop)
+
+1. Melalui link langsung Railway (batas 30 hari dari ini 6 desember)
+    ```powershell
+    pertidaksamaan-production.up.railway.app
+    ```
+---
+
 
 ### Menjalankan Pengujian Otomatis (PHPUnit)
 
