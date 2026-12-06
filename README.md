@@ -71,7 +71,7 @@ php artisan test
 
 
 ## 4. Pernyataan Penggunaan AI
-Dalam perancangan dan pengembangan aplikasi ini, perangkat kecerdasan buatan **Antigravity (Google Gemini)** digunakan untuk membantu:
+Dalam perancangan dan pengembangan aplikasi ini, perangkat kecerdasan buatan **GitHub Copilot** digunakan untuk membantu:
 1. Perancangan arsitektur aplikasi web menggunakan **Laravel 12**, **Tailwind CSS**, **GSAP**, dan database **SQLite**.
 2. Implementasi mesin parser ekspresi matematika ([MathExpressionParser.php](app/Services/MathExpressionParser.php)), solver pertidaksamaan linear & harga mutlak ([InequalitySolver.php](app/Services/InequalitySolver.php) dan [GeneralInequalityEngine.php](app/Services/GeneralInequalityEngine.php)), serta visualisasi interaktif Grafik Kartesius Canvas dan Garis Bilangan SVG ([math-visuals.js](resources/js/math-visuals.js)).
 3. Pembuatan logo aplikasi, penyusunan unit test & feature test otomatis (PHPUnit), konfigurasi deployment Docker, serta penulisan dokumen manual ini.
