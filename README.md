@@ -69,36 +69,8 @@ php artisan test
 
 ---
 
-## 4. Cara Deploy Online Gratis (Render.com)
 
-Proyek ini sudah dilengkapi berkas [Dockerfile](Dockerfile), [docker/entrypoint.sh](docker/entrypoint.sh), dan [render.yaml](render.yaml) agar dapat langsung di-deploy **gratis (tanpa kartu kredit)** menggunakan **Render.com**:
-
-1. Push proyek ini ke repository GitHub Anda.
-2. Buka [https://render.com](https://render.com) lalu daftar / login menggunakan akun GitHub.
-3. Klik **New +** → pilih **Blueprint** (atau **Web Service**).
-4. Pilih repository GitHub Anda (`render.yaml` akan terdeteksi otomatis dengan runtime **Docker**, plan **Free**, serta environment variable `APP_ENV=production` dan `DB_CONNECTION=sqlite`).
-5. Klik **Apply** / **Deploy** dan tunggu proses build selesai (~2–4 menit). Aplikasi akan aktif secara online dengan URL HTTPS gratis (`https://<nama-app>.onrender.com`).
-
-> **Catatan Free Tier Render:** Penyimpanan container gratis bersifat *ephemeral* (file `database.sqlite` akan ter-reset ulang saat container tidur setelah 15 menit tidak ada trafik), dan skrip `docker/entrypoint.sh` otomatis membuat ulang database serta menjalankan `php artisan migrate --force` setiap kali container menyala kembali.
-
----
-
-## 5. Tabel Kasus Uji (Perbandingan Manual vs Aplikasi)
-
-| No | Input Pertidaksamaan | Hasil Manual (HP) | Hasil Aplikasi (HP) | Keterangan & Konsep Matematika | Status |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | `3x - 2 >= 4` | `[2, ∞)` | `[2, ∞)` | $3x \ge 6 \implies x \ge 2$. Bulatan penuh di $x = 2$. | **LULUS** |
-| 2 | `-2x + 4 > 0` | `(-∞, 2)` | `(-∞, 2)` | $-2x > -4$, dibagi $-2$ sehingga **tanda berbalik** menjadi $x < 2$ (bulatan kosong). | **LULUS** |
-| 3 | `|x - 2| < 3` | `(-1, 5)` | `(-1, 5)` | Kasus 1: $x - 2 < 3 \implies x < 5$; Kasus 2: $-(x-2) < 3 \implies x > -1$. Digabung **irisan ($\cap$)**. | **LULUS** |
-| 4 | `|2x + 1| >= 5` | `(-∞, -3] ∪ [2, ∞)` | `(-∞, -3] ∪ [2, ∞)` | Kasus 1: $2x+1 \ge 5 \implies x \ge 2$; Kasus 2: $-(2x+1) \ge 5 \implies x \le -3$. Digabung **gabungan ($\cup$)**. | **LULUS** |
-| 5 | `|x + 1| < -2` | `∅` | `∅` | Kasus khusus: harga mutlak selalu $\ge 0$, tidak pernah kurang dari $-2$. | **LULUS** |
-| 6 | `|x + 1| >= -2` | `(-∞, ∞)` | `(-∞, ∞)` | Kasus khusus: harga mutlak selalu $\ge 0 > -2$ untuk seluruh bilangan real ($\mathbb{R}$). | **LULUS** |
-| 7 | `||x| + 2x| <= 1` | `[-1, 1/3]` | `[-1, 1/3]` | Harga mutlak bersarang: untuk $x \ge 0 \implies 3x \le 1$; untuk $x < 0 \implies -x \le 1$. | **LULUS** |
-| 8 | `(x + 1)/(x - 2) >= 0` | `(-∞, -1] ∪ (2, ∞)` | `(-∞, -1] ∪ (2, ∞)` | Pertidaksamaan pecahan: pembilang nol di $x=-1$ (penuh), penyebut $x \neq 2$ (kosong). | **LULUS** |
-
----
-
-## 6. Pernyataan Penggunaan AI
+## 4. Pernyataan Penggunaan AI
 Dalam perancangan dan pengembangan aplikasi ini, perangkat kecerdasan buatan **Antigravity (Google Gemini)** digunakan untuk membantu:
 1. Perancangan arsitektur aplikasi web menggunakan **Laravel 12**, **Tailwind CSS**, **GSAP**, dan database **SQLite**.
 2. Implementasi mesin parser ekspresi matematika ([MathExpressionParser.php](app/Services/MathExpressionParser.php)), solver pertidaksamaan linear & harga mutlak ([InequalitySolver.php](app/Services/InequalitySolver.php) dan [GeneralInequalityEngine.php](app/Services/GeneralInequalityEngine.php)), serta visualisasi interaktif Grafik Kartesius Canvas dan Garis Bilangan SVG ([math-visuals.js](resources/js/math-visuals.js)).
