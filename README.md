@@ -47,9 +47,12 @@ Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil s
 
 ### Langkah Instalasi & Menjalankan
 
-1. Masuk ke folder proyek:
+1. Clone repo dan masuk ke folder :
     ```powershell
-    cd c:\xampp\htdocs\mtk
+    git clone https://github.com/lngLieber6/Pertidaksamaan.git
+    ```
+     ```powershell
+    cd Pertidaksamaan
     ```
 2. Jika baru melakukan `git clone` (folder `vendor/` dan `node_modules/` belum ada), jalankan setup otomatis:
     ```powershell
@@ -64,6 +67,16 @@ Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil s
     ```
     http://127.0.0.1:8000
     ```
+---
+
+## 4. Cara Menjalankan Secara Online (Melalui Railway)
+
+1. Melalui link langsung Railway (batas 30 hari dari ini 6 desember)
+    ```powershell
+    pertidaksamaan-production.up.railway.app
+    ```
+---
+
 
 ### Menjalankan Pengujian Otomatis (PHPUnit)
 
@@ -73,7 +86,7 @@ php artisan test
 
 ---
 
-## 4. Tabel Kasus Uji (Perbandingan Manual vs Aplikasi)
+## 5. Tabel Kasus Uji (Perbandingan Manual vs Aplikasi)
 
 | No  | Input Pertidaksamaan                                | Hasil Manual (HP)   | Hasil Aplikasi (HP) | Keterangan & Konsep Matematika                                                                                      |  Status   |
 | :-: | :-------------------------------------------------- | :------------------ | :------------------ | :------------------------------------------------------------------------------------------------------------------ | :-------: |
@@ -88,7 +101,7 @@ php artisan test
 
 ---
 
-## 5. Pernyataan Penggunaan AI
+## 6. Pernyataan Penggunaan AI
 
 Dalam perancangan dan pengembangan aplikasi ini, perangkat kecerdasan buatan **GitHub Copilot** digunakan untuk membantu:
 
