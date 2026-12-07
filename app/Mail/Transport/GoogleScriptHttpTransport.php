@@ -50,12 +50,15 @@ class GoogleScriptHttpTransport extends AbstractTransport
 
         $response = Http::asJson()
             ->timeout(20)
-            ->post($this->webhookUrl, $payload);
+            ->post(trim($this->webhookUrl), $payload);
 
         $response->throw();
 
         $json = $response->json();
-        if (is_array($json) && isset($json['ok']) && $json['ok'] === false) {
+        if (! is_array($json)) {
+            throw new RuntimeException('Respon Google Apps Script bukan JSON. Pastikan Deploy Web App disetel "Who has access: Anyone".');
+        }
+        if (isset($json['ok']) && $json['ok'] === false) {
             throw new RuntimeException((string) ($json['error'] ?? 'Google Apps Script gagal mengirim email.'));
         }
     }

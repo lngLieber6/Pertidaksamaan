@@ -90,7 +90,7 @@ class AuthController extends Controller
                 'email' => $user->email,
                 'error' => $e->getMessage(),
             ]);
-            $mailWarning = 'Akun berhasil dibuat, namun pengiriman email gagal. Pastikan konfigurasi SMTP email di server sudah benar lalu klik Kirim Ulang.';
+            $mailWarning = 'Akun dibuat, namun gagal mengirim email: ' . $e->getMessage();
         }
 
         $redirect = redirect()->route('verification.notice');
@@ -147,7 +147,7 @@ class AuthController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->with('mail_error', 'Pengiriman ulang email gagal. Periksa konfigurasi SMTP server (MAIL_HOST / MAIL_USERNAME / MAIL_PASSWORD).');
+            return back()->with('mail_error', 'Gagal mengirim ulang email: ' . $e->getMessage());
         }
 
         return back()->with('status', 'Link verifikasi baru telah dikirim ke ' . $request->user()->email . '.');
