@@ -15,13 +15,17 @@ class InequalityController extends Controller
         private readonly InequalitySolver $solver
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $initialResult = $this->solver->solve('absolute', 2, 1, '>=', 5);
+        $user = $request->user();
+        $histories = ($user !== null && $user->hasVerifiedEmail())
+            ? $this->fetchHistories($user->id)
+            : [];
 
         return view('inequality', [
             'initialResult' => $initialResult,
-            'initialHistories' => $this->fetchHistories(),
+            'initialHistories' => $histories,
         ]);
     }
 
@@ -117,11 +121,11 @@ class InequalityController extends Controller
         }
     }
 
-    public function historiesIndex(): JsonResponse
+    public function historiesIndex(Request $request): JsonResponse
     {
         return response()->json([
             'ok' => true,
-            'histories' => $this->fetchHistories(),
+            'histories' => $this->fetchHistories($request->user()->id),
         ]);
     }
 
@@ -154,8 +158,11 @@ class InequalityController extends Controller
             ], 422);
         }
 
+        $userId = $request->user()->id;
         $input = $solved['input'];
+
         $history = InequalityHistory::create([
+            'user_id' => $userId,
             'mode' => $input['mode'] ?? 'structured',
             'type' => $input['type'],
             'a' => $input['a'] ?? 1,
@@ -172,23 +179,26 @@ class InequalityController extends Controller
         return response()->json([
             'ok' => true,
             'history' => $this->formatHistory($history),
-            'histories' => $this->fetchHistories(),
+            'histories' => $this->fetchHistories($userId),
         ], 201);
     }
 
-    public function destroyHistory(InequalityHistory $history): JsonResponse
+    public function destroyHistory(Request $request, InequalityHistory $history): JsonResponse
     {
+        abort_if($history->user_id !== $request->user()->id, 403);
+
         $history->delete();
 
         return response()->json([
             'ok' => true,
-            'histories' => $this->fetchHistories(),
+            'histories' => $this->fetchHistories($request->user()->id),
         ]);
     }
 
-    public function clearHistories(): JsonResponse
+    public function clearHistories(Request $request): JsonResponse
     {
-        InequalityHistory::query()->delete();
+        $userId = $request->user()->id;
+        InequalityHistory::where('user_id', $userId)->delete();
 
         return response()->json([
             'ok' => true,
@@ -196,9 +206,10 @@ class InequalityController extends Controller
         ]);
     }
 
-    private function fetchHistories(): array
+    private function fetchHistories(int $userId): array
     {
-        return InequalityHistory::latest('id')
+        return InequalityHistory::where('user_id', $userId)
+            ->latest('id')
             ->take(50)
             ->get()
             ->map(fn (InequalityHistory $h) => $this->formatHistory($h))

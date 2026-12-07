@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Pertidaksamaan & Harga Mutlak · Galang Jihad Muhammad (2604750)</title>
+    <title>Pertidaksamaan &amp; Harga Mutlak · Math Studio HUD</title>
     <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -24,8 +24,8 @@
             <aside class="flex shrink-0 flex-col justify-between border-b border-slate-200/60 bg-white/30 px-4 py-3 backdrop-blur-xl lg:h-full lg:w-64 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-5 lg:py-5 dark:border-white/[0.07] dark:bg-slate-950/35">
                 <div>
                     <!-- Top Brand & Theme Toggle -->
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex min-w-0 items-center gap-3">
                             <div class="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-cyan-400/40 bg-[#060b19] shadow-[0_0_20px_rgba(56,189,248,0.28)]">
                                 <img src="{{ asset('images/logo.jpg') }}" alt="Logo Pertidaksamaan & Harga Mutlak" class="h-full w-full object-cover">
                                 <span class="absolute right-1 top-1 flex h-2 w-2">
@@ -35,25 +35,34 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="math-font text-[10px] font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
-                                    MATEMATIKA DASAR
+                                    MATH STUDIO HUD
                                 </div>
                                 <h1 class="truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
                                     Pertidaksamaan
                                 </h1>
-                                <p class="truncate text-[10px] font-semibold text-slate-500 lg:hidden dark:text-slate-400">
-                                    Galang Jihad Muhammad · 2604750
-                                </p>
+                                @auth
+                                    <p class="truncate text-[10px] font-semibold text-slate-500 lg:hidden dark:text-slate-400">
+                                        {{ auth()->user()->name }}
+                                    </p>
+                                @endauth
                             </div>
                         </div>
 
-                        <button id="theme-toggle" type="button" aria-label="Ubah tema gelap/terang" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-300/60 bg-white/50 text-slate-700 backdrop-blur-md transition hover:border-cyan-400/50 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/10">
-                            <svg data-icon-sun class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                            </svg>
-                            <svg data-icon-moon class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                            </svg>
-                        </button>
+                        <div class="flex shrink-0 items-center gap-1.5">
+                            @guest
+                                <a href="{{ route('login') }}" class="rounded-lg border border-cyan-400/35 bg-cyan-500/15 px-2.5 py-1.5 text-[11px] font-bold text-cyan-700 lg:hidden dark:text-cyan-300">
+                                    Masuk
+                                </a>
+                            @endguest
+                            <button id="theme-toggle" type="button" aria-label="Ubah tema gelap/terang" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-300/60 bg-white/50 text-slate-700 backdrop-blur-md transition hover:border-cyan-400/50 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/10">
+                                <svg data-icon-sun class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                                </svg>
+                                <svg data-icon-moon class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- HUD Navigation -->
@@ -86,24 +95,78 @@
                     </div>
                 </div>
 
-                <!-- Bottom-Left Student Badge (Always pinned in viewport on desktop) -->
-                <div class="mt-3 hidden items-center gap-3 border-t border-slate-200/60 pt-3.5 lg:flex dark:border-white/[0.07]">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cyan-400/40 bg-gradient-to-br from-cyan-500/25 to-violet-500/25 text-xs font-extrabold text-cyan-700 dark:text-cyan-200">
-                        GJ
-                    </div>
-                    <div class="min-w-0">
-                        <div class="truncate text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100">
-                            Galang Jihad Muhammad
+                <!-- Bottom-Left Authenticated Account / Login-Register Panel -->
+                <div class="mt-3 hidden border-t border-slate-200/60 pt-3.5 lg:block dark:border-white/[0.07]">
+                    @auth
+                        @php($currentUser = auth()->user())
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cyan-400/40 bg-gradient-to-br from-cyan-500/25 to-violet-500/25 text-xs font-extrabold text-cyan-700 dark:text-cyan-200">
+                                {{ $currentUser->initials() }}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100">
+                                    {{ $currentUser->name }}
+                                </div>
+                                <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                                    {{ $currentUser->email }}
+                                </div>
+                            </div>
                         </div>
-                        <div class="math-font text-[10px] text-slate-500 dark:text-slate-400">
-                            NIM 2604750 · RL118
+                        <div class="mt-2.5 flex items-center justify-between gap-2">
+                            @if ($currentUser->hasVerifiedEmail())
+                                <span class="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                                    ✓ Terverifikasi
+                                </span>
+                            @else
+                                <a href="{{ route('verification.notice') }}" class="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 hover:bg-amber-500/25 dark:text-amber-300">
+                                    Verifikasi Email →
+                                </a>
+                            @endif
+
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="rounded-lg border border-rose-400/30 bg-rose-500/10 px-2.5 py-1 text-[10px] font-bold text-rose-600 transition hover:bg-rose-500 hover:text-white dark:text-rose-300">
+                                    Keluar
+                                </button>
+                            </form>
                         </div>
-                    </div>
+                    @else
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                Masuk untuk menyimpan histori perhitungan pribadi
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="{{ route('login') }}" class="flex items-center justify-center rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 transition hover:bg-cyan-500 hover:text-white dark:text-cyan-300 dark:hover:text-slate-950">
+                                    Masuk
+                                </a>
+                                <a href="{{ route('register') }}" class="flex items-center justify-center rounded-xl border border-indigo-400/40 bg-indigo-500/15 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-500 hover:text-white dark:text-indigo-300">
+                                    Daftar
+                                </a>
+                            </div>
+                        </div>
+                    @endauth
                 </div>
             </aside>
 
             <!-- Scrollable Main Content Workspace -->
             <main class="flex-1 overflow-y-auto p-4 sm:p-5 lg:h-full lg:p-6">
+                @if (session('status'))
+                    <div class="mb-4 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-800 backdrop-blur-md dark:text-emerald-200">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
+                @auth
+                    @if (! auth()->user()->hasVerifiedEmail())
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-xs font-semibold text-amber-800 backdrop-blur-md dark:text-amber-200">
+                            <span>Email <strong>{{ auth()->user()->email }}</strong> belum diverifikasi. Verifikasi email untuk menyimpan histori pribadi.</span>
+                            <a href="{{ route('verification.notice') }}" class="rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-1 font-bold hover:bg-amber-500/30">
+                                Verifikasi Sekarang →
+                            </a>
+                        </div>
+                    @endif
+                @endauth
+
                 <!-- TAB 1: KALKULATOR & VISUALISASI -->
                 <section data-tab-panel="calculator" class="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
                     <!-- Left Control Panel -->
@@ -270,6 +333,7 @@
                                 <button id="save-history-btn" type="button" class="flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-500/15 px-3 py-2.5 text-xs font-bold text-cyan-700 transition hover:bg-cyan-500 hover:text-white dark:text-cyan-300 dark:hover:bg-cyan-500 dark:hover:text-slate-950">
                                     + Simpan Perhitungan ke Histori
                                 </button>
+                                <p id="history-save-hint" class="mt-1.5 hidden text-center text-[11px] font-medium text-amber-600 dark:text-amber-300"></p>
                             </div>
                         </div>
 
@@ -427,26 +491,28 @@
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2">
                                         <h2 class="text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
-                                            Histori Perhitungan Tersimpan (SQLite)
+                                            Histori Perhitungan Pribadi
                                         </h2>
                                         <span id="history-summary-badge" class="math-font rounded-full border border-cyan-400/35 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-bold text-cyan-700 dark:text-cyan-300">
                                             0 Data
                                         </span>
                                     </div>
                                     <p class="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-300">
-                                        Semua perhitungan yang disimpan dari kalkulator terekam permanen di database dan dapat dimuat kembali ke grafik kapan saja.
+                                        Riwayat perhitungan tersimpan pada akun terverifikasi Anda dan dapat dimuat kembali ke grafik kapan saja.
                                     </p>
                                 </div>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-2">
-                                <button id="refresh-history-btn" type="button" class="rounded-xl border border-cyan-400/40 bg-cyan-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-cyan-500 dark:bg-cyan-500/25 dark:text-cyan-200 dark:hover:bg-cyan-500 dark:hover:text-slate-950">
-                                    Segarkan
-                                </button>
-                                <button id="clear-history-btn" type="button" class="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-500 hover:text-white dark:text-rose-300">
-                                    Kosongkan Histori
-                                </button>
-                            </div>
+                            @if (auth()->check() && auth()->user()->hasVerifiedEmail())
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button id="refresh-history-btn" type="button" class="rounded-xl border border-cyan-400/40 bg-cyan-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-cyan-500 dark:bg-cyan-500/25 dark:text-cyan-200 dark:hover:bg-cyan-500 dark:hover:text-slate-950">
+                                        Segarkan
+                                    </button>
+                                    <button id="clear-history-btn" type="button" class="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-500 hover:text-white dark:text-rose-300">
+                                        Kosongkan Histori
+                                    </button>
+                                </div>
+                            @endif
                         </div>
 
                         <div class="glass-sub mt-5 overflow-x-auto">
@@ -479,6 +545,13 @@
             clearHistoriesUrl: @json(route('api.histories.clear')),
             destroyHistoryBaseUrl: @json(url('/api/histories')),
             csrfToken: @json(csrf_token()),
+            auth: {
+                loggedIn: @json(auth()->check()),
+                verified: @json(auth()->user()?->hasVerifiedEmail() ?? false),
+                loginUrl: @json(route('login')),
+                registerUrl: @json(route('register')),
+                verifyUrl: @json(route('verification.notice')),
+            },
         };
         window.__INITIAL_DATA__ = @json($initialResult);
         window.__INITIAL_HISTORIES__ = @json($initialHistories);

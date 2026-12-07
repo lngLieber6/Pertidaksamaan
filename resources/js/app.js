@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // History elements
     const saveHistoryBtn = document.getElementById('save-history-btn');
+    const historySaveHint = document.getElementById('history-save-hint');
     const historyListEl = document.getElementById('history-list');
     const historyCountBadge = document.getElementById('history-count-badge');
     const navHistoryBadge = document.getElementById('nav-history-badge');
@@ -562,7 +563,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- History Database Operations ---
+    const canUseHistory = Boolean(config.auth?.loggedIn && config.auth?.verified);
+
     async function saveCurrentToHistory() {
+        if (!canUseHistory) {
+            if (historySaveHint) {
+                historySaveHint.classList.remove('hidden');
+                if (!config.auth?.loggedIn) {
+                    historySaveHint.innerHTML = `Silakan <a href="${config.auth?.loginUrl}" class="underline font-bold">Masuk</a> atau <a href="${config.auth?.registerUrl}" class="underline font-bold">Daftar</a> untuk menyimpan histori.`;
+                } else {
+                    historySaveHint.innerHTML = `Verifikasi email Anda terlebih dahulu di <a href="${config.auth?.verifyUrl}" class="underline font-bold">halaman verifikasi</a>.`;
+                }
+            }
+            return false;
+        }
+
+        if (historySaveHint) historySaveHint.classList.add('hidden');
+
         try {
             const body =
                 state.mode === 'general'
@@ -588,10 +605,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (json.ok && json.histories) {
                 currentHistories = json.histories;
                 renderHistoryViews(currentHistories);
+                return true;
             }
         } catch (err) {
             console.error('Gagal menyimpan histori:', err);
         }
+        return false;
     }
 
     async function deleteHistoryById(id) {
@@ -633,7 +652,16 @@ document.addEventListener('DOMContentLoaded', () => {
         updateGauges(histories);
 
         if (historyListEl) {
-            if (histories.length === 0) {
+            if (!canUseHistory) {
+                const msg = !config.auth?.loggedIn
+                    ? `<a href="${config.auth?.loginUrl}" class="font-bold text-cyan-600 underline dark:text-cyan-400">Masuk</a> atau <a href="${config.auth?.registerUrl}" class="font-bold text-indigo-600 underline dark:text-indigo-400">Daftar</a> untuk menyimpan histori perhitungan pribadi.`
+                    : `Verifikasi email Anda di <a href="${config.auth?.verifyUrl}" class="font-bold text-amber-600 underline dark:text-amber-300">halaman verifikasi</a> untuk mengakses histori.`;
+                historyListEl.innerHTML = `
+                    <div class="rounded-xl border border-dashed border-slate-300/60 p-3 text-center text-xs text-slate-500 dark:border-slate-700/70 dark:text-slate-400">
+                        ${msg}
+                    </div>
+                `;
+            } else if (histories.length === 0) {
                 historyListEl.innerHTML = `
                     <div class="rounded-xl border border-dashed border-slate-300/60 p-3 text-center text-xs text-slate-500 dark:border-slate-700/70 dark:text-slate-400">
                         Belum ada histori tersimpan. Klik <strong>+ Simpan Perhitungan</strong> atau <strong>Terapkan</strong> ekspresi.
@@ -670,11 +698,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (historyTbody) {
-            if (histories.length === 0) {
+            if (!canUseHistory) {
+                const cta = !config.auth?.loggedIn
+                    ? `<a href="${config.auth?.loginUrl}" class="inline-block rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 font-bold text-cyan-700 dark:text-cyan-300">Masuk</a> <a href="${config.auth?.registerUrl}" class="ml-2 inline-block rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-3 py-1.5 font-bold text-indigo-700 dark:text-indigo-300">Daftar Akun</a>`
+                    : `<a href="${config.auth?.verifyUrl}" class="inline-block rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 font-bold text-amber-700 dark:text-amber-300">Verifikasi Email Sekarang</a>`;
                 historyTbody.innerHTML = `
                     <tr>
                         <td colspan="6" class="px-4 py-10 text-center text-xs text-slate-500 dark:text-slate-400">
-                            Belum ada histori perhitungan di database. Hitung pertidaksamaan di tab <strong>01 // Kalkulator</strong> lalu tekan <strong>+ Simpan Perhitungan ke Histori</strong>.
+                            <p class="mb-3">Fitur histori pribadi hanya tersedia untuk pengguna yang sudah masuk dan memverifikasi email.</p>
+                            ${cta}
+                        </td>
+                    </tr>
+                `;
+            } else if (histories.length === 0) {
+                historyTbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-4 py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+                            Belum ada histori perhitungan di akun Anda. Hitung pertidaksamaan di tab <strong>01 // Kalkulator</strong> lalu tekan <strong>+ Simpan Perhitungan ke Histori</strong>.
                         </td>
                     </tr>
                 `;
@@ -724,11 +764,13 @@ document.addEventListener('DOMContentLoaded', () => {
     saveHistoryBtn?.addEventListener('click', async () => {
         const orig = saveHistoryBtn.textContent;
         saveHistoryBtn.textContent = 'Menyimpan...';
-        await saveCurrentToHistory();
-        saveHistoryBtn.textContent = '✓ Tersimpan ke Histori';
-        setTimeout(() => {
-            saveHistoryBtn.textContent = orig;
-        }, 1100);
+        const saved = await saveCurrentToHistory();
+        saveHistoryBtn.textContent = saved ? '✓ Tersimpan ke Histori' : orig;
+        if (saved) {
+            setTimeout(() => {
+                saveHistoryBtn.textContent = orig;
+            }, 1100);
+        }
     });
 
     refreshHistoryBtn?.addEventListener('click', async () => {
@@ -837,7 +879,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.c = inp.c ?? 0;
             syncControlUI();
             renderAll(true, true);
-            if (autoSaveHistory) {
+            if (autoSaveHistory && canUseHistory) {
                 await saveCurrentToHistory();
             }
         } catch (err) {

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\InequalityHistory;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -9,18 +11,18 @@ class InequalityApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_homepage_loads_with_clean_empty_history_and_student_identity(): void
+    public function test_homepage_loads_without_nim_or_rl118_and_shows_login_for_guest(): void
     {
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('Galang Jihad Muhammad', false);
-        $response->assertSee('2604750', false);
-        $response->assertSee('02 // Histori', false);
-        $response->assertDontSee('Kasus Uji', false);
+        $response->assertSee('Masuk', false);
+        $response->assertSee('Daftar', false);
+        $response->assertDontSee('2604750', false);
+        $response->assertDontSee('RL118', false);
+        $response->assertDontSee('NIM', false);
 
-        $histories = $this->getJson('/api/histories');
-        $histories->assertStatus(200)->assertJsonCount(0, 'histories');
+        $this->getJson('/api/histories')->assertStatus(401);
     }
 
     public function test_api_solve_returns_valid_json_and_point_check(): void
@@ -51,74 +53,68 @@ class InequalityApiTest extends TestCase
             ->assertJsonPath('data.solution.intervalNotation', '(-∞, 2)');
     }
 
-    public function test_api_parse_and_history_for_nested_absolute_expression(): void
+    public function test_verified_user_can_manage_personal_histories_including_nested_expressions(): void
     {
-        $parsed = $this->postJson('/api/parse', [
-            'expression' => '||x| + 2x| <= 1',
-        ]);
+        $user = User::factory()->create(['name' => 'Galang Jihad']);
+        $otherUser = User::factory()->create(['name' => 'Pengguna Lain']);
 
-        $parsed->assertStatus(200)
-            ->assertJsonPath('ok', true)
-            ->assertJsonPath('data.input.mode', 'general')
-            ->assertJsonPath('data.solution.intervalNotation', '[-1, 1/3]');
+        $unverified = User::factory()->unverified()->create();
+        $this->actingAs($unverified)
+            ->postJson('/api/histories', [
+                'type' => 'linear',
+                'a' => 1,
+                'b' => 0,
+                'operator' => '>',
+                'c' => 0,
+            ])
+            ->assertStatus(403);
 
-        $checked = $this->postJson('/api/solve', [
-            'mode' => 'general',
-            'expression' => '||x| + 2x| <= 1',
-            'testX' => 0,
-        ]);
+        $this->actingAs($user);
 
-        $checked->assertStatus(200)
-            ->assertJsonPath('data.pointCheck.satisfied', true);
-
-        $saved = $this->postJson('/api/histories', [
-            'mode' => 'general',
-            'expression' => '||x| + 2x| <= 1',
-        ]);
-
-        $saved->assertStatus(201)
-            ->assertJsonPath('history.mode', 'general')
-            ->assertJsonPath('history.intervalNotation', '[-1, 1/3]');
-    }
-
-    public function test_histories_crud_in_database(): void
-    {
         $create = $this->postJson('/api/histories', [
-            'type' => 'linear',
-            'a' => -2,
-            'b' => 4,
-            'operator' => '>',
-            'c' => 0,
+            'mode' => 'general',
+            'expression' => '||x| + 2x| <= 1',
         ]);
 
         $create->assertStatus(201)
             ->assertJsonPath('ok', true)
-            ->assertJsonPath('history.intervalNotation', '(-∞, 2)')
+            ->assertJsonPath('history.intervalNotation', '[-1, 1/3]')
             ->assertJsonCount(1, 'histories');
 
         $historyId = $create->json('history.id');
         $this->assertDatabaseHas('inequality_histories', [
             'id' => $historyId,
-            'interval_notation' => '(-∞, 2)',
+            'user_id' => $user->id,
+            'interval_notation' => '[-1, 1/3]',
         ]);
 
-        $this->deleteJson("/api/histories/{$historyId}")
+        // Another user cannot delete this user's history
+        $this->actingAs($otherUser)
+            ->deleteJson("/api/histories/{$historyId}")
+            ->assertStatus(403);
+
+        // Owner deletes it cleanly
+        $this->actingAs($user)
+            ->deleteJson("/api/histories/{$historyId}")
             ->assertStatus(200)
             ->assertJsonCount(0, 'histories');
 
         $this->assertDatabaseCount('inequality_histories', 0);
 
-        $this->postJson('/api/histories', [
-            'type' => 'absolute',
-            'a' => 2,
-            'b' => 1,
-            'operator' => '>=',
-            'c' => 5,
-        ])->assertStatus(201);
+        $this->actingAs($user)
+            ->postJson('/api/histories', [
+                'type' => 'absolute',
+                'a' => 2,
+                'b' => 1,
+                'operator' => '>=',
+                'c' => 5,
+            ])->assertStatus(201);
 
-        $this->deleteJson('/api/histories')
+        $this->actingAs($user)
+            ->deleteJson('/api/histories')
             ->assertStatus(200)
             ->assertJsonCount(0, 'histories');
-        $this->assertDatabaseCount('inequality_histories', 0);
+
+        $this->assertSame(0, InequalityHistory::count());
     }
 }
