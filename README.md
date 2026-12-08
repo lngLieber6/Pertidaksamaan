@@ -20,8 +20,9 @@ Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil s
     - Sistem secara otomatis mendeteksi apakah input merupakan pertidaksamaan **Linear**, **Harga Mutlak**, atau **Ekspresi Umum/Bersarang** tanpa perlu memilih mode secara manual.
 2. **Input Dinamis & Keyboard Notasi Matematika (Expand / Collapse)**
     - **Input Ekspresi Langsung:** Mendukung pengetikan ekspresi bebas seperti `3x - 2 >= 4`, `|2x + 1| >= 5`, `||x| + 2x| <= 1`, `|x^2 - 5| <= 4`, `(x + 1)/(x - 2) >= 0`, dan `√(x + 2) >= 2`.
-    - **Keyboard Notasi Matematika:** Panel tombol interaktif yang dapat di-expand dan collapse untuk menyisipkan simbol mutlak (`|□|`, `|`), kuadrat (`x²`), pangkat (`^`), pecahan (`a/b`), akar (`√(□)`), tanda pertidaksamaan (`<`, `≤`, `>`, `≥`), dan angka.
-    - **Input Terstruktur:** Koefisien `a`, konstanta `b`, tanda `<, ≤, >, ≥`, dan ruas kanan `c` lengkap dengan tombol stepper `−` / `+` yang memperbarui hasil secara real-time.
+    - **Keyboard Notasi Matematika:** Panel tombol interaktif yang dapat di-expand dan collapse untuk menyisipkan simbol mutlak (`|□|`, `|`), kuadrat (`x²`), pangkat (`^`), akar (`√(□)`), tanda pertidaksamaan (`<`, `≤`, `>`, `≥`), dan angka.
+    - **Pembuat Pecahan Visual:** Tombol `a/b` membuka kolom pembilang dan penyebut. Setelah dimasukkan, aplikasi membentuk ekspresi dengan tanda kurung otomatis, misalnya `(x - 1)/(x - 4)`, agar urutan operasinya jelas bagi solver.
+    - **Input Terstruktur:** Koefisien `a`, konstanta `b`, tanda `<, ≤, >, ≥`, dan ruas kanan `c` lengkap dengan tombol stepper `−` / `+` yang memperbarui hasil secara real-time. Kontrol ini dinonaktifkan saat ekspresi umum digunakan karena parameternya tidak mewakili ekspresi tersebut.
 3. **Langkah Penyelesaian & Pemecahan Dua Kasus Harga Mutlak**
     - Menampilkan langkah aljabar bertahap, termasuk penanda khusus saat **tanda pertidaksamaan berbalik** akibat pembagian bilangan negatif ($a < 0$).
     - Untuk pertidaksamaan harga mutlak, menampilkan secara eksplisit **dua kasus: `ax + b` dan `-(ax + b)`** (serta cabang positif/negatif pada harga mutlak umum/bersarang) lengkap dengan penggabungannya menggunakan **Irisan ($\cap$)** untuk tanda $<, \le$ atau **Gabungan ($\cup$)** untuk tanda $>, \ge$.
@@ -31,9 +32,22 @@ Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil s
     - **Grafik Kartesius Animasi (Canvas High-DPI):** Menggambar kurva ruas kiri ($y = |ax+b|$ atau $y = ax+b$) dan ruas kanan ($y = c$), menyorot daerah sumbu-$x$ yang memenuhi pertidaksamaan, serta mendukung zoom (`+`, `−`, `Reset`) dan inspeksi titik koordinat saat kursor diarahkan.
 5. **Penanganan Kasus Khusus**
     - Menangani **Himpunan Kosong ($\emptyset$)**, **Seluruh Bilangan Real ($\mathbb{R}$ / $(-\infty, \infty)$)**, batas $c = 0$ (termasuk titik tunggal $\{x_0\}$), koefisien $a = 0$, dan pengecualian penyebut nol pada pecahan.
-6. **Uji Titik $x$ & Histori Database SQLite**
+6. **Uji Titik $x$ & Histori Perhitungan**
     - Fitur **Uji Titik $x$** untuk memverifikasi substitusi nilai $x$ tertentu langsung di grafik dan garis bilangan.
-    - Tab **02 // Histori** menyimpan riwayat perhitungan ke database SQLite (`inequality_histories`), dapat dimuat kembali ke kalkulator, dihapus satuan, atau dikosongkan.
+    - Pengunjung tetap dapat menggunakan kalkulator tanpa akun, tetapi penyimpanan histori pribadi memerlukan akun dengan email terverifikasi.
+    - Tab **02 // Histori** menyimpan perhitungan ke database (`inequality_histories`) berdasarkan akun pengguna. Histori dapat dimuat kembali ke kalkulator, dihapus satuan, atau dikosongkan.
+7. **Akun, Login, dan Verifikasi Email**
+    - Pengguna dapat mendaftar dengan nama, alamat email, serta kata sandi minimal 8 karakter; kata sandi perlu dikonfirmasi saat pendaftaran.
+    - Setelah mendaftar, aplikasi mengirim tautan verifikasi email. Pengguna yang belum memverifikasi email diarahkan ke halaman verifikasi dan dapat meminta tautan baru.
+    - Login menyediakan opsi **Ingat saya**. Setelah berhasil login, pengguna dapat mengelola histori miliknya sendiri dan keluar melalui tombol **Keluar**.
+
+### Alur Akun dan Email Lokal
+
+1. Pilih **Daftar**, isi nama, email yang dapat diakses, dan kata sandi, lalu kirim formulir.
+2. Buka tautan verifikasi yang dikirim ke email sebelum menggunakan fitur histori pribadi.
+3. Setelah email terverifikasi, login dan simpan perhitungan dari kalkulator. Akun hanya dapat melihat serta mengelola histori miliknya sendiri.
+
+Secara default, `.env.example` menggunakan `MAIL_MAILER=log`, sehingga email verifikasi **tidak dikirim ke kotak masuk**. Untuk pengujian lokal, buka `storage/logs/laravel.log` dan gunakan tautan verifikasi dari log. Agar email benar-benar dikirim, atur konfigurasi SMTP aplikasi di `.env` (misalnya `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, dan `MAIL_FROM_ADDRESS`), lalu jalankan `php artisan config:clear`.
 
 ---
 

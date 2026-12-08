@@ -114,11 +114,13 @@
                         </div>
                         <div class="mt-2.5 flex items-center justify-between gap-2">
                             @if ($currentUser->hasVerifiedEmail())
-                                <span class="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                                    ✓ Terverifikasi
+                                <span class="status-tag">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                                    Terverifikasi
                                 </span>
                             @else
-                                <a href="{{ route('verification.notice') }}" class="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 hover:bg-amber-500/25 dark:text-amber-300">
+                                <a href="{{ route('verification.notice') }}" class="status-tag transition hover:border-amber-400/40">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
                                     Verifikasi Email →
                                 </a>
                             @endif
@@ -172,13 +174,12 @@
                     <!-- Left Control Panel -->
                     <div class="space-y-4 xl:col-span-5">
                         <div class="glass-card p-4 sm:p-5">
-                            <!-- Glowing Live Preview Card with Auto-Detected Type Badge -->
+                            <!-- Glowing Live Preview Card with Auto-Detected Type Tag -->
                             <div class="relative mb-4 overflow-hidden rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-cyan-500/15 via-indigo-600/20 to-violet-600/20 p-3.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]">
-                                <div class="flex items-center justify-center gap-2">
-                                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-300">
-                                        Ekspresi Aktif
-                                    </span>
-                                    <span id="auto-detected-badge" class="math-font rounded-full border border-cyan-400/40 bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-200">
+                                <div class="flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em]">
+                                    <span class="text-slate-600 dark:text-slate-400">Ekspresi Aktif</span>
+                                    <span class="h-2.5 w-px bg-slate-400/40 dark:bg-white/15"></span>
+                                    <span id="auto-detected-badge" class="math-font text-cyan-700 dark:text-cyan-300">
                                         Otomatis · Harga Mutlak
                                     </span>
                                 </div>
@@ -212,6 +213,19 @@
                                         Terapkan
                                     </button>
                                 </div>
+                                <div id="fraction-builder" class="glass-sub mt-2 hidden items-end gap-2 p-2.5">
+                                    <div class="min-w-0 flex-1">
+                                        <label for="fraction-numerator" class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pembilang</label>
+                                        <input id="fraction-numerator" type="text" placeholder="x - 1" class="input-field math-font w-full py-1.5 text-sm">
+                                    </div>
+                                    <div class="flex h-12 shrink-0 items-center px-0.5 text-lg font-bold text-cyan-600 dark:text-cyan-300">/</div>
+                                    <div class="min-w-0 flex-1">
+                                        <label for="fraction-denominator" class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Penyebut</label>
+                                        <input id="fraction-denominator" type="text" placeholder="x - 4" class="input-field math-font w-full py-1.5 text-sm">
+                                    </div>
+                                    <button id="fraction-insert" type="button" class="shrink-0 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-700 hover:bg-cyan-500 hover:text-white dark:text-cyan-300">Masukkan</button>
+                                    <button id="fraction-cancel" type="button" aria-label="Tutup pembuat pecahan" class="shrink-0 rounded-lg border border-slate-300/60 px-2 py-2 text-xs font-bold text-slate-500 hover:bg-slate-200/60 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10">×</button>
+                                </div>
                                 <p id="expr-error" class="mt-1 hidden text-xs font-medium text-rose-500 dark:text-rose-400"></p>
 
                                 <!-- Collapsible Math Notation Keypad -->
@@ -231,7 +245,7 @@
                                         <button type="button" data-insert="x" class="math-font rounded-lg border border-slate-300/60 bg-white/50 py-1.5 text-xs font-bold text-indigo-600 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-indigo-300">x</button>
                                         <button type="button" data-insert="^2" title="Kuadrat" class="math-font rounded-lg border border-slate-300/60 bg-white/50 py-1.5 text-xs font-bold text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200">x²</button>
                                         <button type="button" data-insert="^" title="Pangkat" class="math-font rounded-lg border border-slate-300/60 bg-white/50 py-1.5 text-xs font-bold text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200">^</button>
-                                        <button type="button" data-insert-wrap="(" data-wrap-end=")/()" title="Pecahan" class="math-font rounded-lg border border-slate-300/60 bg-white/50 py-1.5 text-xs font-bold text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200">a/b</button>
+                                        <button type="button" id="fraction-toggle" aria-expanded="false" title="Buat pecahan visual" class="math-font rounded-lg border border-cyan-400/35 bg-cyan-500/15 py-1.5 text-xs font-bold text-cyan-700 hover:bg-cyan-500 hover:text-white dark:text-cyan-300">a/b</button>
                                         <button type="button" data-insert-wrap="sqrt(" data-wrap-end=")" title="Akar Kuadrat" class="math-font rounded-lg border border-slate-300/60 bg-white/50 py-1.5 text-xs font-bold text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200">√(□)</button>
                                         <button type="button" data-insert-wrap="(" data-wrap-end=")" title="Kurung" class="math-font rounded-lg border border-slate-300/60 bg-white/50 py-1.5 text-xs font-bold text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200">( )</button>
                                     </div>
@@ -275,7 +289,10 @@
                             </form>
 
                             <!-- Structured Parameter Inputs -->
-                            <div class="space-y-3">
+                            <div id="structured-controls" class="space-y-3 transition-opacity">
+                                <p id="structured-controls-hint" class="hidden text-[11px] font-medium text-amber-600 dark:text-amber-300">
+                                    Kontrol parameter hanya tersedia untuk pertidaksamaan linear terstruktur.
+                                </p>
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
                                         <label for="input-a" class="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -358,7 +375,7 @@
                                     <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                                         Histori Terbaru
                                     </h3>
-                                    <span id="history-count-badge" class="math-font rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
+                                    <span id="history-count-badge" class="math-font status-tag text-[10px]">
                                         {{ count($initialHistories) }}
                                     </span>
                                 </div>
@@ -376,11 +393,10 @@
                         <div class="glass-card p-4 sm:p-5">
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="space-y-1.5">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="math-font inline-flex h-5 items-center rounded-md border border-cyan-400/40 bg-cyan-500/20 px-2 text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
-                                            01 · HP
-                                        </span>
-                                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <div class="flex flex-wrap items-center gap-2.5">
+                                        <span class="math-font text-[11px] font-bold text-cyan-600 dark:text-cyan-400">01</span>
+                                        <span class="h-3 w-px bg-slate-300 dark:bg-white/15"></span>
+                                        <h2 class="text-xs font-bold uppercase tracking-[0.12em] text-slate-700 dark:text-slate-200">
                                             Himpunan Penyelesaian
                                         </h2>
                                         <span id="hp-special-badge" class="hidden"></span>
@@ -408,11 +424,10 @@
                         <!-- 2. Garis Bilangan -->
                         <div class="glass-card p-4 sm:p-5">
                             <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="math-font inline-flex h-5 items-center rounded-md border border-cyan-400/40 bg-cyan-500/20 px-2 text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
-                                        02 · GARIS
-                                    </span>
-                                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="math-font text-[11px] font-bold text-cyan-600 dark:text-cyan-400">02</span>
+                                    <span class="h-3 w-px bg-slate-300 dark:bg-white/15"></span>
+                                    <h2 class="text-xs font-bold uppercase tracking-[0.12em] text-slate-900 dark:text-white">
                                         Garis Bilangan
                                     </h2>
                                 </div>
@@ -438,11 +453,10 @@
                         <!-- 3. Grafik Kartesius -->
                         <div class="glass-card p-4 sm:p-5">
                             <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="math-font inline-flex h-5 items-center rounded-md border border-cyan-400/40 bg-cyan-500/20 px-2 text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
-                                        03 · GRAFIK
-                                    </span>
-                                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="math-font text-[11px] font-bold text-cyan-600 dark:text-cyan-400">03</span>
+                                    <span class="h-3 w-px bg-slate-300 dark:bg-white/15"></span>
+                                    <h2 class="text-xs font-bold uppercase tracking-[0.12em] text-slate-900 dark:text-white">
                                         Grafik Kartesius (<span class="math-font">y</span> &amp; <span class="math-font">y = c</span>)
                                     </h2>
                                 </div>
@@ -493,7 +507,7 @@
                                         <h2 class="text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
                                             Histori Perhitungan Pribadi
                                         </h2>
-                                        <span id="history-summary-badge" class="math-font rounded-full border border-cyan-400/35 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-bold text-cyan-700 dark:text-cyan-300">
+                                        <span id="history-summary-badge" class="math-font status-tag">
                                             0 Data
                                         </span>
                                     </div>

@@ -21,6 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputA = document.getElementById('input-a');
     const inputB = document.getElementById('input-b');
     const inputC = document.getElementById('input-c');
+    const structuredControls = document.getElementById('structured-controls');
+    const structuredControlsHint = document.getElementById('structured-controls-hint');
     const exprForm = document.getElementById('expr-form');
     const exprInput = document.getElementById('expr-input');
     const exprError = document.getElementById('expr-error');
@@ -35,6 +37,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const keypadChevron = document.getElementById('math-keypad-chevron');
     const keypadBackspace = document.getElementById('keypad-backspace');
     const keypadClear = document.getElementById('keypad-clear');
+    const fractionToggle = document.getElementById('fraction-toggle');
+    const fractionBuilder = document.getElementById('fraction-builder');
+    const fractionNumerator = document.getElementById('fraction-numerator');
+    const fractionDenominator = document.getElementById('fraction-denominator');
+    const fractionInsert = document.getElementById('fraction-insert');
+    const fractionCancel = document.getElementById('fraction-cancel');
 
     // History elements
     const saveHistoryBtn = document.getElementById('save-history-btn');
@@ -176,6 +184,59 @@ document.addEventListener('DOMContentLoaded', () => {
         exprInput.focus();
     });
 
+    function closeFractionBuilder() {
+        if (!fractionBuilder || !fractionToggle) return;
+        fractionBuilder.classList.add('hidden');
+        fractionBuilder.classList.remove('flex');
+        fractionToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    fractionToggle?.addEventListener('click', () => {
+        if (!fractionBuilder || !fractionToggle) return;
+        const isOpen = fractionToggle.getAttribute('aria-expanded') === 'true';
+        if (isOpen) {
+            closeFractionBuilder();
+            return;
+        }
+
+        fractionBuilder.classList.remove('hidden');
+        fractionBuilder.classList.add('flex');
+        fractionToggle.setAttribute('aria-expanded', 'true');
+        fractionNumerator?.focus();
+    });
+
+    fractionCancel?.addEventListener('click', closeFractionBuilder);
+
+    function insertFraction() {
+        if (!fractionNumerator || !fractionDenominator) return;
+        const numerator = fractionNumerator.value.trim();
+        const denominator = fractionDenominator.value.trim();
+        if (!numerator || !denominator) {
+            fractionNumerator?.classList.toggle('ring-2', !numerator);
+            fractionDenominator?.classList.toggle('ring-2', !denominator);
+            (!numerator ? fractionNumerator : fractionDenominator)?.focus();
+            return;
+        }
+
+        fractionNumerator.classList.remove('ring-2');
+        fractionDenominator.classList.remove('ring-2');
+        insertAtCursor(`(${numerator})/(${denominator})`);
+        fractionNumerator.value = '';
+        fractionDenominator.value = '';
+        closeFractionBuilder();
+        scheduleLiveExpressionCheck();
+    }
+
+    fractionInsert?.addEventListener('click', insertFraction);
+    [fractionNumerator, fractionDenominator].forEach((field) => {
+        field?.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                insertFraction();
+            }
+        });
+    });
+
     exprInput?.addEventListener('input', () => {
         exprError.classList.add('hidden');
         scheduleLiveExpressionCheck();
@@ -291,8 +352,18 @@ document.addEventListener('DOMContentLoaded', () => {
     gotoHistoryBtn?.addEventListener('click', () => activateTab('history'));
 
     function syncControlUI() {
+        const isGeneral = state.mode === 'general';
+        structuredControls?.setAttribute('aria-disabled', String(isGeneral));
+        structuredControls?.classList.toggle('opacity-50', isGeneral);
+        if (structuredControlsHint) {
+            structuredControlsHint.classList.toggle('hidden', !isGeneral);
+        }
+        structuredControls?.querySelectorAll('input, button').forEach((control) => {
+            control.disabled = isGeneral;
+        });
+
         opButtons.forEach((btn) => {
-            const active = state.mode !== 'general' && btn.dataset.opBtn === state.operator;
+            const active = !isGeneral && btn.dataset.opBtn === state.operator;
             btn.classList.toggle('bg-cyan-600', active);
             btn.classList.toggle('dark:bg-cyan-500/25', active);
             btn.classList.toggle('text-white', active);
@@ -412,46 +483,44 @@ document.addEventListener('DOMContentLoaded', () => {
         const badgeStyles = {
             empty: {
                 text: 'Kasus Khusus · Himpunan Kosong (∅)',
-                cls: 'bg-rose-500/15 text-rose-700 border-rose-400/30 dark:text-rose-300',
+                dot: 'bg-rose-400',
             },
             all_real: {
                 text: 'Kasus Khusus · Seluruh Bilangan Real (ℝ)',
-                cls: 'bg-emerald-500/15 text-emerald-700 border-emerald-400/30 dark:text-emerald-300',
+                dot: 'bg-emerald-400',
             },
             sign_flipped: {
-                text: 'Aturan Khusus · Tanda Berbalik (a < 0)',
-                cls: 'bg-amber-500/15 text-amber-800 border-amber-400/30 dark:text-amber-300',
+                text: 'Tanda Berbalik (a < 0)',
+                dot: 'bg-amber-400',
             },
             single_point: {
                 text: 'Kasus Batas · Titik Tunggal',
-                cls: 'bg-violet-500/15 text-violet-700 border-violet-400/30 dark:text-violet-300',
+                dot: 'bg-violet-400',
             },
             punctured_real: {
                 text: 'Kasus Batas · Real Kecuali Satu Titik',
-                cls: 'bg-cyan-500/15 text-cyan-700 border-cyan-400/30 dark:text-cyan-300',
+                dot: 'bg-cyan-400',
             },
+        };
+
+        const setTagBadge = (label, dotCls) => {
+            hpBadgeEl.innerHTML = `<span class="h-1.5 w-1.5 rounded-full ${dotCls}"></span><span>${escapeHtml(label)}</span>`;
+            hpBadgeEl.className = 'status-tag';
+            hpBadgeEl.classList.remove('hidden');
         };
 
         if (solution.specialCase && badgeStyles[solution.specialCase]) {
             const b = badgeStyles[solution.specialCase];
-            hpBadgeEl.textContent = b.text;
-            hpBadgeEl.className = `inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md ${b.cls}`;
-            hpBadgeEl.classList.remove('hidden');
+            setTagBadge(b.text, b.dot);
         } else if (cases) {
             if (cases.combination === 'piecewise') {
-                hpBadgeEl.textContent = 'Dua Kasus · Definisi |u|';
+                setTagBadge('Dua Kasus · Definisi |u|', 'bg-cyan-400');
             } else {
                 const isInt = cases.combination === 'intersection';
-                hpBadgeEl.textContent = isInt ? 'Dua Kasus · Irisan (∩)' : 'Dua Kasus · Gabungan (∪)';
+                setTagBadge(isInt ? 'Dua Kasus · Irisan (∩)' : 'Dua Kasus · Gabungan (∪)', 'bg-cyan-400');
             }
-            hpBadgeEl.className =
-                'inline-flex items-center rounded-full border border-cyan-400/35 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-semibold text-cyan-700 backdrop-blur-md dark:text-cyan-300';
-            hpBadgeEl.classList.remove('hidden');
         } else if (input.mode === 'general') {
-            hpBadgeEl.textContent = 'Analisis Ekspresi Umum';
-            hpBadgeEl.className =
-                'inline-flex items-center rounded-full border border-indigo-400/35 bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 backdrop-blur-md dark:text-indigo-300';
-            hpBadgeEl.classList.remove('hidden');
+            setTagBadge('Analisis Ekspresi Umum', 'bg-indigo-400');
         } else {
             hpBadgeEl.classList.add('hidden');
         }
@@ -469,7 +538,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h3 class="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                         Pemecahan Dua Kasus Harga Mutlak
                     </h3>
-                    <span class="rounded-full border border-cyan-400/30 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-bold text-cyan-700 dark:text-cyan-300">
+                    <span class="status-tag">
+                        <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
                         ${escapeHtml(opBadge)}
                     </span>
                 </div>
@@ -512,7 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="glass-sub min-w-0 flex-1 p-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(step.title)}</h4>
-                            ${step.badge ? `<span class="rounded-full border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">${escapeHtml(step.badge)}</span>` : ''}
+                            ${step.badge ? `<span class="status-tag"><span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>${escapeHtml(step.badge)}</span>` : ''}
                         </div>
                         <div class="math-font mt-2 overflow-x-auto rounded-lg border border-slate-200/70 bg-white/75 px-3 py-2 text-sm font-semibold text-indigo-700 dark:border-slate-700/70 dark:bg-slate-950/70 dark:text-cyan-300">
                             ${escapeHtml(step.math)}

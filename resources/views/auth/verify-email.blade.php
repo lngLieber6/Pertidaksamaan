@@ -10,7 +10,8 @@
             </svg>
         </div>
 
-        <span class="math-font inline-flex items-center rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+        <span class="status-tag math-font uppercase tracking-wider text-[10px]">
+            <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
             Menunggu Verifikasi
         </span>
 
