@@ -14,7 +14,7 @@ Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil s
 
 ## Demo Video
 
-[▶ Tonton atau unduh demo aplikasi](https://raw.githubusercontent.com/lngLieber6/Pertidaksamaan/main/demo/pertidaksamaan-demo.mp4)
+[▶ Tonton demo aplikasi di Google Drive](https://drive.google.com/file/d/1DCxgPs1ouXBdCvZJJg42-qIRUzXdORJ9/view?usp=sharing)
 
 ---
 
