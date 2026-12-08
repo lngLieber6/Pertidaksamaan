@@ -12,6 +12,10 @@ Aplikasi web interaktif berbasis **Laravel 12**, **Tailwind CSS**, **GSAP**, dan
 
 Aplikasi menerima input yang dapat diubah secara dinamis dan menampilkan hasil secara konsisten dalam **tiga bentuk representasi** (Himpunan Penyelesaian, Garis Bilangan, dan Grafik Kartesius) beserta langkah penyelesaian lengkap.
 
+## Demo Video
+
+[▶ Tonton demo aplikasi](demo/pertidaksamaan-demo.mp4)
+
 ---
 
 ## 2. Daftar Fitur
