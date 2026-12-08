@@ -11,6 +11,7 @@ use InvalidArgumentException;
 class GeneralInequalityEngine
 {
     private const EPS = 1e-10;
+
     private const SCAN_RANGE = 160.0;
 
     public function __construct(
@@ -81,6 +82,7 @@ class GeneralInequalityEngine
             if (! $l['defined'] || ! $r['defined']) {
                 return false;
             }
+
             return $this->compare($l['value'], $operator, $r['value']);
         };
 
@@ -130,7 +132,7 @@ class GeneralInequalityEngine
 
         // Build final HP notation, critical points, and step-by-step explanation
         $opSym = $this->operatorSymbol($operator);
-        $displayExpr = $this->formatDisplayExpression($lhsRaw) . ' ' . $opSym . ' ' . $this->formatDisplayExpression($rhsRaw);
+        $displayExpr = $this->formatDisplayExpression($lhsRaw).' '.$opSym.' '.$this->formatDisplayExpression($rhsRaw);
 
         $cases = $includeCases
             ? $this->buildAbsoluteCases($lhsRaw, $lhsAst, $operator, $rhsRaw, $rhsAst)
@@ -141,7 +143,7 @@ class GeneralInequalityEngine
         return array_merge([
             'input' => [
                 'mode' => 'general',
-                'type' => str_contains($lhsRaw . $rhsRaw, '|') || stripos($lhsRaw . $rhsRaw, 'abs(') !== false ? 'absolute' : 'linear',
+                'type' => str_contains($lhsRaw.$rhsRaw, '|') || stripos($lhsRaw.$rhsRaw, 'abs(') !== false ? 'absolute' : 'linear',
                 'a' => 1,
                 'b' => 0,
                 'operator' => $operator,
@@ -249,6 +251,7 @@ class GeneralInequalityEngine
                 if ($re['defined'] && abs($re['value']) < 1e-4) {
                     $roots[] = $edge;
                 }
+
                 continue;
             }
 
@@ -330,6 +333,7 @@ class GeneralInequalityEngine
 
         $final = ($a + $b) / 2.0;
         $ff = $eval($final);
+
         return ($ff['defined'] && abs($ff['value']) < 1e-4) ? $final : null;
     }
 
@@ -344,6 +348,7 @@ class GeneralInequalityEngine
                 $b = $mid;
             }
         }
+
         return $aDefined ? $a : $b;
     }
 
@@ -439,7 +444,7 @@ class GeneralInequalityEngine
             if ($cases['combination'] === 'piecewise') {
                 $steps[] = [
                     'title' => 'Uraikan Definisi Harga Mutlak Menjadi Dua Kasus',
-                    'math' => $cases['positive']['initial'] . '   |   ' . $cases['negative']['initial'],
+                    'math' => $cases['positive']['initial'].'   |   '.$cases['negative']['initial'],
                     'detail' => 'Setiap bentuk harga mutlak |u| diuraikan menjadi cabang positif +(u) saat u ≥ 0 dan cabang negatif -(u) saat u < 0.',
                     'badge' => 'Dua Kasus |u|',
                 ];
@@ -447,7 +452,7 @@ class GeneralInequalityEngine
                 $combSym = $cases['combination'] === 'intersection' ? '∩' : '∪';
                 $steps[] = [
                     'title' => 'Uraikan Menjadi Dua Kasus Harga Mutlak',
-                    'math' => '(' . $cases['positive']['initial'] . ')  ' . $combSym . '  (' . $cases['negative']['initial'] . ')',
+                    'math' => '('.$cases['positive']['initial'].')  '.$combSym.'  ('.$cases['negative']['initial'].')',
                     'detail' => $cases['combination'] === 'intersection'
                         ? 'Pecah harga mutlak terluar menjadi kasus positif dan negatif, lalu gabungkan dengan irisan (∩).'
                         : 'Pecah harga mutlak terluar menjadi kasus positif dan negatif, lalu gabungkan dengan gabungan (∪).',
@@ -455,13 +460,13 @@ class GeneralInequalityEngine
                 ];
                 $steps[] = [
                     'title' => $cases['positive']['label'],
-                    'math' => $cases['positive']['initial'] . '  ⟹  ' . $cases['positive']['result'],
+                    'math' => $cases['positive']['initial'].'  ⟹  '.$cases['positive']['result'],
                     'detail' => 'Selesaikan cabang positif tanpa mengubah tanda ekspresi di dalam harga mutlak.',
                     'badge' => null,
                 ];
                 $steps[] = [
                     'title' => $cases['negative']['label'],
-                    'math' => $cases['negative']['initial'] . '  ⟹  ' . $cases['negative']['result'],
+                    'math' => $cases['negative']['initial'].'  ⟹  '.$cases['negative']['result'],
                     'detail' => 'Selesaikan cabang negatif dengan mengalikan tanda minus pada ekspresi di dalam harga mutlak.',
                     'badge' => null,
                 ];
@@ -475,7 +480,7 @@ class GeneralInequalityEngine
         if (! empty($kinkSnapped)) {
             $steps[] = [
                 'title' => 'Titik Pemecah Harga Mutlak / Akar',
-                'math' => 'x = ' . implode(', ', $kinkSnapped),
+                'math' => 'x = '.implode(', ', $kinkSnapped),
                 'detail' => 'Titik-titik di mana ekspresi di dalam tanda mutlak atau akar bernilai nol, membagi garis bilangan menjadi beberapa daerah.',
                 'badge' => null,
             ];
@@ -484,7 +489,7 @@ class GeneralInequalityEngine
         if (! empty($singSnapped)) {
             $steps[] = [
                 'title' => 'Syarat Penyebut Tidak Boleh Nol',
-                'math' => 'x ≠ ' . implode(', ', $singSnapped),
+                'math' => 'x ≠ '.implode(', ', $singSnapped),
                 'detail' => 'Nilai x yang membuat penyebut pecahan bernilai 0 dikecualikan dari himpunan penyelesaian (bulatan kosong).',
                 'badge' => 'Pembagi ≠ 0',
             ];
@@ -493,7 +498,7 @@ class GeneralInequalityEngine
         if (! empty($rootSnapped)) {
             $steps[] = [
                 'title' => 'Titik Batas Persamaan (Ruas Kiri = Ruas Kanan)',
-                'math' => 'x = ' . implode(', ', $rootSnapped),
+                'math' => 'x = '.implode(', ', $rootSnapped),
                 'detail' => 'Titik-titik perpotongan grafik ruas kiri dan ruas kanan yang menjadi batas interval penyelesaian.',
                 'badge' => null,
             ];
@@ -538,7 +543,7 @@ class GeneralInequalityEngine
                     'status' => 'all_real',
                     'specialCase' => 'all_real',
                     'intervalNotation' => '(-∞, ∞)',
-                    'setNotation' => 'ℝ (Seluruh Bilangan Real)',
+                    'setNotation' => '{x | x ∈ ℝ}',
                     'summary' => 'Seluruh bilangan real memenuhi pertidaksamaan ini.',
                     'intervals' => [[
                         'left' => null,
@@ -566,8 +571,8 @@ class GeneralInequalityEngine
             $r = $iv['right'];
 
             if ($l !== null && $r !== null && abs($l['value'] - $r['value']) < 1e-8) {
-                $intervalParts[] = '{' . $l['display'] . '}';
-                $setParts[] = 'x = ' . $l['display'];
+                $intervalParts[] = '{'.$l['display'].'}';
+                $setParts[] = 'x = '.$l['display'];
                 $formattedIntervals[] = [
                     'left' => $l['value'],
                     'leftDisplay' => $l['display'],
@@ -584,6 +589,7 @@ class GeneralInequalityEngine
                     'decimal' => $l['decimal'],
                     'closed' => true,
                 ];
+
                 continue;
             }
 
@@ -592,16 +598,20 @@ class GeneralInequalityEngine
             $lBracket = ($l !== null && $iv['leftClosed']) ? '[' : '(';
             $rBracket = ($r !== null && $iv['rightClosed']) ? ']' : ')';
 
-            $intervalParts[] = $lBracket . $lStr . ', ' . $rStr . $rBracket;
+            $intervalParts[] = $lBracket.$lStr.', '.$rStr.$rBracket;
 
             if ($l === null && $r !== null) {
-                $setParts[] = 'x ' . ($iv['rightClosed'] ? '≤' : '<') . ' ' . $r['display'];
+                $setParts[] = 'x '.($iv['rightClosed'] ? '≤' : '<').' '.$r['display'];
             } elseif ($l !== null && $r === null) {
-                $setParts[] = 'x ' . ($iv['leftClosed'] ? '≥' : '>') . ' ' . $l['display'];
+                $setParts[] = 'x '.($iv['leftClosed'] ? '≥' : '>').' '.$l['display'];
             } elseif ($l !== null && $r !== null) {
-                $lOp = $iv['leftClosed'] ? '≤' : '<';
-                $rOp = $iv['rightClosed'] ? '≤' : '<';
-                $setParts[] = "{$l['display']} {$lOp} x {$rOp} {$r['display']}";
+                if ($iv['leftClosed'] && $iv['rightClosed'] && abs($l['value'] - $r['value']) < 1e-8) {
+                    $setParts[] = 'x = '.$l['display'];
+                } else {
+                    $lOp = $iv['leftClosed'] ? '≤' : '<';
+                    $rOp = $iv['rightClosed'] ? '≤' : '<';
+                    $setParts[] = "{$l['display']} {$lOp} x {$rOp} {$r['display']}";
+                }
             }
 
             $formattedIntervals[] = [
@@ -639,11 +649,11 @@ class GeneralInequalityEngine
         usort($criticalPoints, fn ($a, $b) => $a['value'] <=> $b['value']);
 
         $hpInterval = implode(' ∪ ', $intervalParts);
-        $hpSet = '{x ∈ ℝ | ' . implode(' atau ', $setParts) . '}';
+        $hpSet = '{x | '.implode(' atau ', $setParts).', x ∈ ℝ}';
 
         $steps[] = [
             'title' => 'Uji Interval & Gabungkan Daerah Memenuhi',
-            'math' => 'HP = ' . $hpInterval,
+            'math' => 'HP = '.$hpInterval,
             'detail' => 'Uji nilai x di tiap selang antara titik-titik batas untuk menentukan daerah yang memenuhi pertidaksamaan.',
             'badge' => count($formattedIntervals) > 1 ? 'Gabungan (∪)' : null,
         ];
@@ -659,7 +669,7 @@ class GeneralInequalityEngine
                 'specialCase' => $isSinglePoint ? 'single_point' : null,
                 'intervalNotation' => $hpInterval,
                 'setNotation' => $hpSet,
-                'summary' => 'Diperoleh dari uji tanda & batas pada garis bilangan untuk ' . $displayExpr . '.',
+                'summary' => 'Diperoleh dari uji tanda & batas pada garis bilangan untuk '.$displayExpr.'.',
                 'intervals' => $formattedIntervals,
                 'criticalPoints' => $criticalPoints,
                 'combinationType' => count($formattedIntervals) > 1 ? 'union' : ($isSinglePoint ? 'point' : 'single'),
@@ -688,16 +698,16 @@ class GeneralInequalityEngine
                 'combination' => $isIntersection ? 'intersection' : 'union',
                 'combinationLabel' => $isIntersection ? 'Irisan (∩)' : 'Gabungan (∪)',
                 'positive' => [
-                    'label' => 'Kasus 1: ' . $innerDisplay,
+                    'label' => 'Kasus 1: '.$innerDisplay,
                     'initial' => "{$innerDisplay} {$opSym} {$rhsDisplay}",
-                    'result' => 'HP₁ = ' . $case1['solution']['intervalNotation'],
+                    'result' => 'HP₁ = '.$case1['solution']['intervalNotation'],
                     'flipped' => false,
                 ],
                 'negative' => [
-                    'label' => 'Kasus 2: -(' . $innerDisplay . ')',
+                    'label' => 'Kasus 2: -('.$innerDisplay.')',
                     'initial' => "-({$innerDisplay}) {$opSym} {$rhsDisplay}",
                     'expanded' => "-{$innerDisplay} {$opSym} {$rhsDisplay}",
-                    'result' => 'HP₂ = ' . $case2['solution']['intervalNotation'],
+                    'result' => 'HP₂ = '.$case2['solution']['intervalNotation'],
                     'flipped' => false,
                 ],
             ];
@@ -744,6 +754,7 @@ class GeneralInequalityEngine
         if (stripos($s, 'abs(') === 0 && str_ends_with($s, ')')) {
             return trim(substr($s, 4, -1));
         }
+
         return null;
     }
 
@@ -754,17 +765,18 @@ class GeneralInequalityEngine
                 ? '0'
                 : rtrim(rtrim(number_format((float) $node['value'], 4, '.', ''), '0'), '.'),
             'var' => 'x',
-            'neg' => '-' . ($node['arg']['kind'] === 'binop' ? '(' . $this->formatAst($node['arg']) . ')' : $this->formatAst($node['arg'])),
+            'neg' => '-'.($node['arg']['kind'] === 'binop' ? '('.$this->formatAst($node['arg']).')' : $this->formatAst($node['arg'])),
             'func' => $node['name'] === 'abs'
-                ? '|' . $this->formatAst($node['arg']) . '|'
-                : '√(' . $this->formatAst($node['arg']) . ')',
+                ? '|'.$this->formatAst($node['arg']).'|'
+                : '√('.$this->formatAst($node['arg']).')',
             'binop' => (function () use ($node) {
                 $l = $this->formatAst($node['left']);
                 $r = $this->formatAst($node['right']);
                 if ($node['op'] === '*') {
                     if ($node['right']['kind'] === 'var' && $node['left']['kind'] === 'number') {
-                        return $l . 'x';
+                        return $l.'x';
                     }
+
                     return "{$l}·{$r}";
                 }
                 if ($node['op'] === '^') {
@@ -773,6 +785,7 @@ class GeneralInequalityEngine
                 if ($node['op'] === '/') {
                     return "({$l})/({$r})";
                 }
+
                 return "{$l} {$node['op']} {$r}";
             })(),
             default => '',
@@ -791,6 +804,7 @@ class GeneralInequalityEngine
         $rounded = round($val);
         if (abs($val - $rounded) < 1e-7) {
             $iv = (int) $rounded;
+
             return ['value' => (float) $iv, 'display' => (string) $iv, 'decimal' => (float) $iv];
         }
 
@@ -819,6 +833,7 @@ class GeneralInequalityEngine
             if (abs($x - $approx) < 1e-7) {
                 $p = (int) round($sign * $h1);
                 $q = (int) round($k1);
+
                 return [
                     'value' => $p / $q,
                     'display' => $q === 1 ? (string) $p : "{$p}/{$q}",
@@ -834,6 +849,7 @@ class GeneralInequalityEngine
         }
 
         $dec = round($val, 4);
+
         return [
             'value' => $val,
             'display' => rtrim(rtrim(number_format($dec, 4, '.', ''), '0'), '.'),
@@ -853,6 +869,7 @@ class GeneralInequalityEngine
                 $out[] = $nums[$i];
             }
         }
+
         return $out;
     }
 
@@ -868,6 +885,7 @@ class GeneralInequalityEngine
                 $out[] = $snapped[$i];
             }
         }
+
         return $out;
     }
 
@@ -896,6 +914,7 @@ class GeneralInequalityEngine
     private function formatDisplayExpression(string $raw): string
     {
         $clean = trim(preg_replace('/\s+/', ' ', $raw) ?? $raw);
+
         return str_replace(['<=', '>='], ['≤', '≥'], $clean);
     }
 }

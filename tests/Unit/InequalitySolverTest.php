@@ -13,7 +13,7 @@ class InequalitySolverTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->solver = new InequalitySolver();
+        $this->solver = new InequalitySolver;
     }
 
     public function test_linear_example_3x_minus_2_gte_4(): void
@@ -21,7 +21,7 @@ class InequalitySolverTest extends TestCase
         $res = $this->solver->solve('linear', 3, -2, '>=', 4);
 
         $this->assertSame('[2, ∞)', $res['solution']['intervalNotation']);
-        $this->assertSame('{x ∈ ℝ | x ≥ 2}', $res['solution']['setNotation']);
+        $this->assertSame('{x | x ≥ 2, x ∈ ℝ}', $res['solution']['setNotation']);
         $this->assertTrue($res['solution']['criticalPoints'][0]['closed']);
         $this->assertEqualsWithDelta(2.0, $res['solution']['criticalPoints'][0]['value'], 1e-9);
     }
@@ -43,6 +43,7 @@ class InequalitySolverTest extends TestCase
         $res = $this->solver->solve('absolute', 1, -2, '<', 3);
 
         $this->assertSame('(-1, 5)', $res['solution']['intervalNotation']);
+        $this->assertSame('{x | -1 < x < 5, x ∈ ℝ}', $res['solution']['setNotation']);
         $this->assertSame('intersection', $res['solution']['combinationType']);
         $this->assertCount(2, $res['solution']['criticalPoints']);
         $this->assertFalse($res['solution']['criticalPoints'][0]['closed']);

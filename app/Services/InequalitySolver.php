@@ -7,6 +7,7 @@ use InvalidArgumentException;
 class InequalitySolver
 {
     public const VALID_TYPES = ['linear', 'absolute'];
+
     public const VALID_OPERATORS = ['<', '<=', '>', '>='];
 
     private const EPS = 1e-12;
@@ -23,6 +24,7 @@ class InequalitySolver
     {
         try {
             $parsed = $this->parseExpression($raw);
+
             return $this->solve(
                 $parsed['type'],
                 $parsed['a'],
@@ -31,14 +33,16 @@ class InequalitySolver
                 $parsed['c']
             );
         } catch (InvalidArgumentException) {
-            $engine = $this->generalEngine ?? new GeneralInequalityEngine(new MathExpressionParser());
+            $engine = $this->generalEngine ?? new GeneralInequalityEngine(new MathExpressionParser);
+
             return $engine->solve($raw);
         }
     }
 
     public function evaluateExpressionAt(string $raw, float $x): array
     {
-        $engine = $this->generalEngine ?? new GeneralInequalityEngine(new MathExpressionParser());
+        $engine = $this->generalEngine ?? new GeneralInequalityEngine(new MathExpressionParser);
+
         return $engine->evaluateAt($raw, $x);
     }
 
@@ -180,18 +184,18 @@ class InequalitySolver
         $steps[] = [
             'title' => 'Bentuk Pertidaksamaan Awal',
             'math' => $this->formatInequality('linear', $a, $b, $operator, $c),
-            'detail' => 'Identifikasi koefisien x (a = ' . $this->formatNumber($a) . '), konstanta b = ' . $this->formatNumber($b) . ', dan ruas kanan c = ' . $this->formatNumber($c) . '.',
+            'detail' => 'Identifikasi koefisien x (a = '.$this->formatNumber($a).'), konstanta b = '.$this->formatNumber($b).', dan ruas kanan c = '.$this->formatNumber($c).'.',
             'badge' => null,
         ];
 
         $rhs = $this->cleanZero($c - $b);
 
         if (abs($b) >= self::EPS) {
-            $bMoved = $b > 0 ? ' - ' . $this->formatNumber($b) : ' + ' . $this->formatNumber(abs($b));
+            $bMoved = $b > 0 ? ' - '.$this->formatNumber($b) : ' + '.$this->formatNumber(abs($b));
             $steps[] = [
                 'title' => 'Pindahkan Konstanta ke Ruas Kanan',
-                'math' => $this->formatAx($a) . ' ' . $opSym . ' ' . $this->formatNumber($c) . $bMoved . '  ⟹  ' . $this->formatAx($a) . ' ' . $opSym . ' ' . $this->formatNumber($rhs),
-                'detail' => 'Kurangkan kedua ruas dengan ' . $this->formatNumber($b) . ' untuk mengisolasi suku yang memuat variabel x.',
+                'math' => $this->formatAx($a).' '.$opSym.' '.$this->formatNumber($c).$bMoved.'  ⟹  '.$this->formatAx($a).' '.$opSym.' '.$this->formatNumber($rhs),
+                'detail' => 'Kurangkan kedua ruas dengan '.$this->formatNumber($b).' untuk mengisolasi suku yang memuat variabel x.',
                 'badge' => null,
             ];
         }
@@ -202,7 +206,7 @@ class InequalitySolver
             $truthLabel = $isAlwaysTrue ? 'Pernyataan selalu BENAR' : 'Pernyataan selalu SALAH';
             $steps[] = [
                 'title' => 'Evaluasi Kasus Khusus (a = 0)',
-                'math' => $this->formatNumber($b) . ' ' . $opSym . ' ' . $this->formatNumber($c) . ' (' . $truthLabel . ')',
+                'math' => $this->formatNumber($b).' '.$opSym.' '.$this->formatNumber($c).' ('.$truthLabel.')',
                 'detail' => $isAlwaysTrue
                     ? 'Karena koefisien x bernilai 0 dan perbandingan konstanta bernilai benar, semua bilangan real memenuhi pertidaksamaan.'
                     : 'Karena koefisien x bernilai 0 dan perbandingan konstanta bernilai salah, tidak ada bilangan real yang memenuhi pertidaksamaan.',
@@ -219,10 +223,10 @@ class InequalitySolver
 
         $steps[] = [
             'title' => $flipped ? 'Bagi Kedua Ruas dengan Bilangan Negatif' : 'Bagi Kedua Ruas dengan Koefisien a',
-            'math' => 'x ' . $finalOpSym . ' ' . $this->formatFractionDivision($rhs, $a, $bound['display']),
+            'math' => 'x '.$finalOpSym.' '.$this->formatFractionDivision($rhs, $a, $bound['display']),
             'detail' => $flipped
-                ? 'Karena dibagi bilangan negatif (a = ' . $this->formatNumber($a) . ' < 0), tanda pertidaksamaan ' . $opSym . ' berbalik menjadi ' . $finalOpSym . '.'
-                : 'Karena dibagi bilangan positif (a = ' . $this->formatNumber($a) . ' > 0), tanda pertidaksamaan ' . $opSym . ' tetap.',
+                ? 'Karena dibagi bilangan negatif (a = '.$this->formatNumber($a).' < 0), tanda pertidaksamaan '.$opSym.' berbalik menjadi '.$finalOpSym.'.'
+                : 'Karena dibagi bilangan positif (a = '.$this->formatNumber($a).' > 0), tanda pertidaksamaan '.$opSym.' tetap.',
             'badge' => $flipped ? 'Tanda Berbalik (a < 0)' : null,
         ];
 
@@ -239,8 +243,8 @@ class InequalitySolver
                 'rightDecimal' => $bound['decimal'],
                 'rightClosed' => $closed,
             ];
-            $hpInterval = '(-∞, ' . $bound['display'] . ($closed ? ']' : ')');
-            $hpSet = '{x ∈ ℝ | x ' . $finalOpSym . ' ' . $bound['display'] . '}';
+            $hpInterval = '(-∞, '.$bound['display'].($closed ? ']' : ')');
+            $hpSet = $this->formatSetNotation('x '.$finalOpSym.' '.$bound['display']);
         } else {
             $interval = [
                 'left' => $bound['value'],
@@ -251,8 +255,8 @@ class InequalitySolver
                 'rightDisplay' => '∞',
                 'rightClosed' => false,
             ];
-            $hpInterval = ($closed ? '[' : '(') . $bound['display'] . ', ∞)';
-            $hpSet = '{x ∈ ℝ | x ' . $finalOpSym . ' ' . $bound['display'] . '}';
+            $hpInterval = ($closed ? '[' : '(').$bound['display'].', ∞)';
+            $hpSet = $this->formatSetNotation('x '.$finalOpSym.' '.$bound['display']);
         }
 
         return [
@@ -262,8 +266,8 @@ class InequalitySolver
                 'intervalNotation' => $hpInterval,
                 'setNotation' => $hpSet,
                 'summary' => $flipped
-                    ? 'Tanda pertidaksamaan berbalik saat dibagi bilangan negatif ' . $this->formatNumber($a) . '.'
-                    : 'Titik batas di x = ' . $bound['display'] . ' dengan ' . ($closed ? 'bulatan penuh' : 'bulatan kosong') . '.',
+                    ? 'Tanda pertidaksamaan berbalik saat dibagi bilangan negatif '.$this->formatNumber($a).'.'
+                    : 'Titik batas di x = '.$bound['display'].' dengan '.($closed ? 'bulatan penuh' : 'bulatan kosong').'.',
                 'intervals' => [$interval],
                 'criticalPoints' => [
                     [
@@ -283,12 +287,12 @@ class InequalitySolver
     private function solveAbsolute(float $a, float $b, string $operator, float $c, string $lhsExpression): array
     {
         $opSym = $this->operatorSymbol($operator);
-        $absExpr = '|' . $lhsExpression . '|';
+        $absExpr = '|'.$lhsExpression.'|';
         $steps = [];
 
         $steps[] = [
             'title' => 'Bentuk Pertidaksamaan Harga Mutlak',
-            'math' => $absExpr . ' ' . $opSym . ' ' . $this->formatNumber($c),
+            'math' => $absExpr.' '.$opSym.' '.$this->formatNumber($c),
             'detail' => 'Ingat sifat dasar sistem bilangan real: nilai mutlak |u| ≥ 0 untuk setiap bilangan real u.',
             'badge' => null,
         ];
@@ -299,7 +303,7 @@ class InequalitySolver
             $isAlwaysTrue = $this->compare($absB, $operator, $c);
             $steps[] = [
                 'title' => 'Evaluasi Nilai Konstan (a = 0)',
-                'math' => '|' . $this->formatNumber($b) . '| = ' . $this->formatNumber($absB) . ' ' . $opSym . ' ' . $this->formatNumber($c),
+                'math' => '|'.$this->formatNumber($b).'| = '.$this->formatNumber($absB).' '.$opSym.' '.$this->formatNumber($c),
                 'detail' => $isAlwaysTrue
                     ? 'Perbandingan konstan bernilai BENAR untuk semua x ∈ ℝ.'
                     : 'Perbandingan konstan bernilai SALAH untuk semua x ∈ ℝ.',
@@ -315,8 +319,8 @@ class InequalitySolver
             if ($isEmpty) {
                 $steps[] = [
                     'title' => 'Analisis Ruas Kanan Negatif (c < 0)',
-                    'math' => $absExpr . ' ≥ 0 > ' . $this->formatNumber($c),
-                    'detail' => 'Harga mutlak tidak pernah bernilai negatif, sehingga tidak mungkin kurang dari ' . $this->formatNumber($c) . '. Maka himpunan penyelesaian adalah himpunan kosong.',
+                    'math' => $absExpr.' ≥ 0 > '.$this->formatNumber($c),
+                    'detail' => 'Harga mutlak tidak pernah bernilai negatif, sehingga tidak mungkin kurang dari '.$this->formatNumber($c).'. Maka himpunan penyelesaian adalah himpunan kosong.',
                     'badge' => 'Kasus Khusus: Himpunan Kosong (∅)',
                 ];
 
@@ -325,8 +329,8 @@ class InequalitySolver
 
             $steps[] = [
                 'title' => 'Analisis Ruas Kanan Negatif (c < 0)',
-                'math' => $absExpr . ' ≥ 0 > ' . $this->formatNumber($c),
-                'detail' => 'Karena harga mutlak selalu tak-negatif (≥ 0), nilainya pasti lebih besar dari bilangan negatif ' . $this->formatNumber($c) . ' untuk setiap x ∈ ℝ.',
+                'math' => $absExpr.' ≥ 0 > '.$this->formatNumber($c),
+                'detail' => 'Karena harga mutlak selalu tak-negatif (≥ 0), nilainya pasti lebih besar dari bilangan negatif '.$this->formatNumber($c).' untuk setiap x ∈ ℝ.',
                 'badge' => 'Kasus Khusus: Seluruh Bilangan Real (ℝ)',
             ];
 
@@ -340,28 +344,30 @@ class InequalitySolver
             if ($operator === '<') {
                 $steps[] = [
                     'title' => 'Analisis Kasus Batas (c = 0, tanda <)',
-                    'math' => $absExpr . ' < 0  ⟹  Tidak ada solusi',
-                    'detail' => 'Karena |u| ≥ 0 untuk semua u ∈ ℝ, tidak ada nilai x yang membuat ' . $absExpr . ' < 0.',
+                    'math' => $absExpr.' < 0  ⟹  Tidak ada solusi',
+                    'detail' => 'Karena |u| ≥ 0 untuk semua u ∈ ℝ, tidak ada nilai x yang membuat '.$absExpr.' < 0.',
                     'badge' => 'Kasus Khusus: Himpunan Kosong (∅)',
                 ];
+
                 return $this->buildConstantOutcome(false, $steps, 'Harga mutlak tidak pernah bernilai negatif.');
             }
 
             if ($operator === '>=') {
                 $steps[] = [
                     'title' => 'Analisis Kasus Batas (c = 0, tanda ≥)',
-                    'math' => $absExpr . ' ≥ 0  ⟹  Selalu benar untuk setiap x ∈ ℝ',
+                    'math' => $absExpr.' ≥ 0  ⟹  Selalu benar untuk setiap x ∈ ℝ',
                     'detail' => 'Sesuai definisi harga mutlak, |u| ≥ 0 selalu terpenuhi untuk setiap bilangan real x.',
                     'badge' => 'Kasus Khusus: Seluruh Bilangan Real (ℝ)',
                 ];
+
                 return $this->buildConstantOutcome(true, $steps, 'Harga mutlak selalu ≥ 0 untuk setiap x ∈ ℝ.');
             }
 
             if ($operator === '<=') {
                 $steps[] = [
                     'title' => 'Analisis Kasus Batas (c = 0, tanda ≤)',
-                    'math' => $absExpr . ' ≤ 0  ⟺  ' . $lhsExpression . ' = 0  ⟹  x = ' . $x0['display'],
-                    'detail' => 'Karena |u| tidak pernah negatif, |u| ≤ 0 hanya terpenuhi saat |u| = 0, yakni satu titik tunggal x = ' . $x0['display'] . '.',
+                    'math' => $absExpr.' ≤ 0  ⟺  '.$lhsExpression.' = 0  ⟹  x = '.$x0['display'],
+                    'detail' => 'Karena |u| tidak pernah negatif, |u| ≤ 0 hanya terpenuhi saat |u| = 0, yakni satu titik tunggal x = '.$x0['display'].'.',
                     'badge' => 'Kasus Khusus: Titik Tunggal',
                 ];
 
@@ -369,9 +375,9 @@ class InequalitySolver
                     'solution' => [
                         'status' => 'point',
                         'specialCase' => 'single_point',
-                        'intervalNotation' => '{' . $x0['display'] . '}',
-                        'setNotation' => '{x ∈ ℝ | x = ' . $x0['display'] . '}',
-                        'summary' => 'Hanya terpenuhi pada titik tunggal x = ' . $x0['display'] . '.',
+                        'intervalNotation' => '{'.$x0['display'].'}',
+                        'setNotation' => $this->formatSetNotation('x = '.$x0['display']),
+                        'summary' => 'Hanya terpenuhi pada titik tunggal x = '.$x0['display'].'.',
                         'intervals' => [
                             [
                                 'left' => $x0['value'],
@@ -402,8 +408,8 @@ class InequalitySolver
             // operator === '>'
             $steps[] = [
                 'title' => 'Analisis Kasus Batas (c = 0, tanda >)',
-                'math' => $absExpr . ' > 0  ⟺  ' . $lhsExpression . ' ≠ 0  ⟹  x ≠ ' . $x0['display'],
-                'detail' => 'Nilai mutlak positif untuk semua x ∈ ℝ kecuali tepat saat ' . $lhsExpression . ' = 0 (yaitu x = ' . $x0['display'] . ').',
+                'math' => $absExpr.' > 0  ⟺  '.$lhsExpression.' ≠ 0  ⟹  x ≠ '.$x0['display'],
+                'detail' => 'Nilai mutlak positif untuk semua x ∈ ℝ kecuali tepat saat '.$lhsExpression.' = 0 (yaitu x = '.$x0['display'].').',
                 'badge' => 'Kasus Khusus: Semua Real Kecuali Satu Titik',
             ];
 
@@ -411,9 +417,9 @@ class InequalitySolver
                 'solution' => [
                     'status' => 'union',
                     'specialCase' => 'punctured_real',
-                    'intervalNotation' => '(-∞, ' . $x0['display'] . ') ∪ (' . $x0['display'] . ', ∞)',
-                    'setNotation' => '{x ∈ ℝ | x ≠ ' . $x0['display'] . '}',
-                    'summary' => 'Memenuhi seluruh bilangan real kecuali x = ' . $x0['display'] . ' (bulatan kosong).',
+                    'intervalNotation' => '(-∞, '.$x0['display'].') ∪ ('.$x0['display'].', ∞)',
+                    'setNotation' => $this->formatSetNotation('x ≠ '.$x0['display']),
+                    'summary' => 'Memenuhi seluruh bilangan real kecuali x = '.$x0['display'].' (bulatan kosong).',
                     'intervals' => [
                         [
                             'left' => null,
@@ -457,11 +463,11 @@ class InequalitySolver
         $steps[] = [
             'title' => 'Uraikan Menjadi Dua Kasus Harga Mutlak',
             'math' => $isIntersection
-                ? '(' . $lhsExpression . ' ' . $opSym . ' ' . $this->formatNumber($c) . ')  ∩  (-(' . $lhsExpression . ') ' . $opSym . ' ' . $this->formatNumber($c) . ')'
-                : '(' . $lhsExpression . ' ' . $opSym . ' ' . $this->formatNumber($c) . ')  ∪  (-(' . $lhsExpression . ') ' . $opSym . ' ' . $this->formatNumber($c) . ')',
+                ? '('.$lhsExpression.' '.$opSym.' '.$this->formatNumber($c).')  ∩  (-('.$lhsExpression.') '.$opSym.' '.$this->formatNumber($c).')'
+                : '('.$lhsExpression.' '.$opSym.' '.$this->formatNumber($c).')  ∪  (-('.$lhsExpression.') '.$opSym.' '.$this->formatNumber($c).')',
             'detail' => $isIntersection
-                ? 'Untuk tanda ' . $opSym . ' dengan c > 0, kedua kasus ax + b dan -(ax + b) digabung dengan irisan (∩).'
-                : 'Untuk tanda ' . $opSym . ' dengan c > 0, kedua kasus ax + b dan -(ax + b) digabung dengan gabungan (∪).',
+                ? 'Untuk tanda '.$opSym.' dengan c > 0, kedua kasus ax + b dan -(ax + b) digabung dengan irisan (∩).'
+                : 'Untuk tanda '.$opSym.' dengan c > 0, kedua kasus ax + b dan -(ax + b) digabung dengan gabungan (∪).',
             'badge' => $combineWord,
         ];
 
@@ -473,19 +479,19 @@ class InequalitySolver
         $bound1 = $this->exactDivision($rhs1, $a);
 
         $case1Steps = [
-            $lhsExpression . ' ' . $opSym . ' ' . $this->formatNumber($c),
+            $lhsExpression.' '.$opSym.' '.$this->formatNumber($c),
         ];
         if (abs($b) >= self::EPS) {
-            $case1Steps[] = $this->formatAx($a) . ' ' . $opSym . ' ' . $this->formatNumber($rhs1);
+            $case1Steps[] = $this->formatAx($a).' '.$opSym.' '.$this->formatNumber($rhs1);
         }
-        $case1Steps[] = 'x ' . $op1Sym . ' ' . $bound1['display'] . ($flipped1 ? '  (tanda berbalik)' : '');
+        $case1Steps[] = 'x '.$op1Sym.' '.$bound1['display'].($flipped1 ? '  (tanda berbalik)' : '');
 
         $steps[] = [
             'title' => 'Kasus 1: Bentuk Positif (ax + b)',
             'math' => implode('  ⟹  ', $case1Steps),
             'detail' => $flipped1
-                ? 'Selesaikan ' . $lhsExpression . ' ' . $opSym . ' ' . $this->formatNumber($c) . '. Karena dibagi a = ' . $this->formatNumber($a) . ' < 0, tanda berbalik menjadi ' . $op1Sym . '.'
-                : 'Selesaikan ' . $lhsExpression . ' ' . $opSym . ' ' . $this->formatNumber($c) . ' untuk memperoleh batas pertama.',
+                ? 'Selesaikan '.$lhsExpression.' '.$opSym.' '.$this->formatNumber($c).'. Karena dibagi a = '.$this->formatNumber($a).' < 0, tanda berbalik menjadi '.$op1Sym.'.'
+                : 'Selesaikan '.$lhsExpression.' '.$opSym.' '.$this->formatNumber($c).' untuk memperoleh batas pertama.',
             'badge' => $flipped1 ? 'Tanda Berbalik' : null,
         ];
 
@@ -500,20 +506,20 @@ class InequalitySolver
         $bound2 = $this->exactDivision($rhs2, $negA);
 
         $case2Steps = [
-            '-(' . $lhsExpression . ') ' . $opSym . ' ' . $this->formatNumber($c),
-            $negExpr . ' ' . $opSym . ' ' . $this->formatNumber($c),
+            '-('.$lhsExpression.') '.$opSym.' '.$this->formatNumber($c),
+            $negExpr.' '.$opSym.' '.$this->formatNumber($c),
         ];
         if (abs($b) >= self::EPS) {
-            $case2Steps[] = $this->formatAx($negA) . ' ' . $opSym . ' ' . $this->formatNumber($rhs2);
+            $case2Steps[] = $this->formatAx($negA).' '.$opSym.' '.$this->formatNumber($rhs2);
         }
-        $case2Steps[] = 'x ' . $op2Sym . ' ' . $bound2['display'] . ($flipped2 ? '  (tanda berbalik)' : '');
+        $case2Steps[] = 'x '.$op2Sym.' '.$bound2['display'].($flipped2 ? '  (tanda berbalik)' : '');
 
         $steps[] = [
             'title' => 'Kasus 2: Bentuk Negatif (-(ax + b))',
             'math' => implode('  ⟹  ', $case2Steps),
             'detail' => $flipped2
-                ? 'Kalikan tanda negatif ke dalam kurung menjadi ' . $negExpr . ' ' . $opSym . ' ' . $this->formatNumber($c) . '. Saat dibagi ' . $this->formatNumber($negA) . ' < 0, tanda berbalik menjadi ' . $op2Sym . '.'
-                : 'Kalikan tanda negatif ke dalam kurung menjadi ' . $negExpr . ' ' . $opSym . ' ' . $this->formatNumber($c) . ', lalu bagi dengan ' . $this->formatNumber($negA) . '.',
+                ? 'Kalikan tanda negatif ke dalam kurung menjadi '.$negExpr.' '.$opSym.' '.$this->formatNumber($c).'. Saat dibagi '.$this->formatNumber($negA).' < 0, tanda berbalik menjadi '.$op2Sym.'.'
+                : 'Kalikan tanda negatif ke dalam kurung menjadi '.$negExpr.' '.$opSym.' '.$this->formatNumber($c).', lalu bagi dengan '.$this->formatNumber($negA).'.',
             'badge' => $flipped2 ? 'Tanda Berbalik' : null,
         ];
 
@@ -529,9 +535,9 @@ class InequalitySolver
         if ($isIntersection) {
             $leftBracket = $closed ? '[' : '(';
             $rightBracket = $closed ? ']' : ')';
-            $hpInterval = $leftBracket . $leftBound['display'] . ', ' . $rightBound['display'] . $rightBracket;
+            $hpInterval = $leftBracket.$leftBound['display'].', '.$rightBound['display'].$rightBracket;
             $compSym = $closed ? '≤' : '<';
-            $hpSet = '{x ∈ ℝ | ' . $leftBound['display'] . ' ' . $compSym . ' x ' . $compSym . ' ' . $rightBound['display'] . '}';
+            $hpSet = $this->formatSetNotation($leftBound['display'].' '.$compSym.' x '.$compSym.' '.$rightBound['display']);
 
             $intervals = [
                 [
@@ -548,17 +554,17 @@ class InequalitySolver
 
             $steps[] = [
                 'title' => 'Gabungkan Hasil dengan Irisan (∩)',
-                'math' => '(x ' . $op1Sym . ' ' . $bound1['display'] . ') ∩ (x ' . $op2Sym . ' ' . $bound2['display'] . ')  ⟹  ' . $hpInterval,
-                'detail' => 'Ambil daerah yang memenuhi kedua syarat sekaligus, sehingga terbentuk interval tertutup/terbuka di antara ' . $leftBound['display'] . ' dan ' . $rightBound['display'] . '.',
+                'math' => '(x '.$op1Sym.' '.$bound1['display'].') ∩ (x '.$op2Sym.' '.$bound2['display'].')  ⟹  '.$hpInterval,
+                'detail' => 'Ambil daerah yang memenuhi kedua syarat sekaligus, sehingga terbentuk interval tertutup/terbuka di antara '.$leftBound['display'].' dan '.$rightBound['display'].'.',
                 'badge' => 'Irisan (∩)',
             ];
         } else {
             $leftCloseBracket = $closed ? ']' : ')';
             $rightOpenBracket = $closed ? '[' : '(';
-            $hpInterval = '(-∞, ' . $leftBound['display'] . $leftCloseBracket . ' ∪ ' . $rightOpenBracket . $rightBound['display'] . ', ∞)';
+            $hpInterval = '(-∞, '.$leftBound['display'].$leftCloseBracket.' ∪ '.$rightOpenBracket.$rightBound['display'].', ∞)';
             $leftComp = $closed ? '≤' : '<';
             $rightComp = $closed ? '≥' : '>';
-            $hpSet = '{x ∈ ℝ | x ' . $leftComp . ' ' . $leftBound['display'] . ' atau x ' . $rightComp . ' ' . $rightBound['display'] . '}';
+            $hpSet = $this->formatSetNotation('x '.$leftComp.' '.$leftBound['display'].' atau x '.$rightComp.' '.$rightBound['display']);
 
             $intervals = [
                 [
@@ -583,7 +589,7 @@ class InequalitySolver
 
             $steps[] = [
                 'title' => 'Gabungkan Hasil dengan Gabungan (∪)',
-                'math' => '(x ' . $op1Sym . ' ' . $bound1['display'] . ') ∪ (x ' . $op2Sym . ' ' . $bound2['display'] . ')  ⟹  ' . $hpInterval,
+                'math' => '(x '.$op1Sym.' '.$bound1['display'].') ∪ (x '.$op2Sym.' '.$bound2['display'].')  ⟹  '.$hpInterval,
                 'detail' => 'Ambil seluruh daerah yang memenuhi salah satu kasus, membentuk dua sinar terpisah ke kiri dan ke kanan.',
                 'badge' => 'Gabungan (∪)',
             ];
@@ -596,8 +602,8 @@ class InequalitySolver
                 'intervalNotation' => $hpInterval,
                 'setNotation' => $hpSet,
                 'summary' => $isIntersection
-                    ? 'Dua kasus digabung dengan irisan (∩), menghasilkan interval antara ' . $leftBound['display'] . ' dan ' . $rightBound['display'] . '.'
-                    : 'Dua kasus digabung dengan gabungan (∪), menghasilkan dua daerah terpisah di luar [' . $leftBound['display'] . ', ' . $rightBound['display'] . '].',
+                    ? 'Dua kasus digabung dengan irisan (∩), menghasilkan interval antara '.$leftBound['display'].' dan '.$rightBound['display'].'.'
+                    : 'Dua kasus digabung dengan gabungan (∪), menghasilkan dua daerah terpisah di luar ['.$leftBound['display'].', '.$rightBound['display'].'].',
                 'intervals' => $intervals,
                 'criticalPoints' => [
                     [
@@ -620,20 +626,25 @@ class InequalitySolver
                 'combinationLabel' => $combineWord,
                 'positive' => [
                     'label' => 'Kasus 1: ax + b',
-                    'initial' => $lhsExpression . ' ' . $opSym . ' ' . $this->formatNumber($c),
-                    'result' => 'x ' . $op1Sym . ' ' . $bound1['display'],
+                    'initial' => $lhsExpression.' '.$opSym.' '.$this->formatNumber($c),
+                    'result' => 'x '.$op1Sym.' '.$bound1['display'],
                     'flipped' => $flipped1,
                 ],
                 'negative' => [
                     'label' => 'Kasus 2: -(ax + b)',
-                    'initial' => '-(' . $lhsExpression . ') ' . $opSym . ' ' . $this->formatNumber($c),
-                    'expanded' => $negExpr . ' ' . $opSym . ' ' . $this->formatNumber($c),
-                    'result' => 'x ' . $op2Sym . ' ' . $bound2['display'],
+                    'initial' => '-('.$lhsExpression.') '.$opSym.' '.$this->formatNumber($c),
+                    'expanded' => $negExpr.' '.$opSym.' '.$this->formatNumber($c),
+                    'result' => 'x '.$op2Sym.' '.$bound2['display'],
                     'flipped' => $flipped2,
                 ],
             ],
             'steps' => $steps,
         ];
+    }
+
+    private function formatSetNotation(string $condition): string
+    {
+        return '{x | '.$condition.', x ∈ ℝ}';
     }
 
     private function buildConstantOutcome(bool $isAllReal, array $steps, ?string $customSummary = null): array
@@ -644,7 +655,7 @@ class InequalitySolver
                     'status' => 'all_real',
                     'specialCase' => 'all_real',
                     'intervalNotation' => '(-∞, ∞)',
-                    'setNotation' => 'ℝ (Seluruh Bilangan Real)',
+                    'setNotation' => '{x | x ∈ ℝ}',
                     'summary' => $customSummary ?? 'Seluruh bilangan real memenuhi pertidaksamaan ini.',
                     'intervals' => [
                         [
@@ -742,10 +753,10 @@ class InequalitySolver
         }
 
         if ($b > 0) {
-            return $ax . ' + ' . $this->formatNumber($b);
+            return $ax.' + '.$this->formatNumber($b);
         }
 
-        return $ax . ' - ' . $this->formatNumber(abs($b));
+        return $ax.' - '.$this->formatNumber(abs($b));
     }
 
     private function formatAx(float $a): string
@@ -760,12 +771,12 @@ class InequalitySolver
             return '-x';
         }
 
-        return $this->formatNumber($a) . 'x';
+        return $this->formatNumber($a).'x';
     }
 
     private function formatFractionDivision(float $num, float $den, string $resultDisplay): string
     {
-        return $this->formatNumber($num) . ' / ' . $this->formatNumber($den) . '  ⟹  ' . $resultDisplay;
+        return $this->formatNumber($num).' / '.$this->formatNumber($den).'  ⟹  '.$resultDisplay;
     }
 
     /**
@@ -778,6 +789,7 @@ class InequalitySolver
 
         if (abs($value - round($value)) < 1e-9) {
             $intVal = (int) round($value);
+
             return [
                 'value' => (float) $intVal,
                 'display' => (string) $intVal,
